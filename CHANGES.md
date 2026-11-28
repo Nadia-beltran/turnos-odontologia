@@ -52,8 +52,7 @@ C-01 backend-scaffolding
 
 C-02 frontend-scaffolding    ← paralelo con C-01 desde el inicio
 
-C-24 lanzamiento-produccion  ← C-03, C-16, C-18, C-20, C-23   (C-21/C-22 no bloquean el lanzamiento)
-  ⚠️ Por DD-17 (solo local) C-24 supone un despliegue que no se hará: hay que redefinirla o descartarla
+C-24 ensayo-general-local    ← C-03, C-16, C-18, C-20, C-23   (C-21/C-22 no bloquean el ensayo)
 ```
 
 ### Paralelismo por fase
@@ -107,7 +106,7 @@ GATE 11: C-21 ✓
   → C-22 reportes-auditoria-ui                [Agente B — si C-13 ✓]
 
 GATE 12: C-03, C-16, C-18, C-20, C-23 ✓
-  → C-24 lanzamiento-produccion               [Agentes A + C; B termina C-22 en paralelo]
+  → C-24 ensayo-general-local                 [Agentes A + C; B termina C-22 en paralelo]
 ```
 
 ### Camino crítico (12 changes — mínimo irreducible)
@@ -116,7 +115,7 @@ GATE 12: C-03, C-16, C-18, C-20, C-23 ✓
 C-01 → C-04 → C-05 → C-06 → C-08 → C-10 → C-11 → C-12 → C-14 → (C-17 | C-16)* → C-18 → C-24
 ```
 
-\* C-17 (lista de espera API) y C-16 (páginas del paciente) tienen el mismo largo y ambos bloquean C-18: van en paralelo. Los reportes (C-21, C-22) quedan fuera del camino crítico: la línea base de ausentismo se toma desde el registro de asistencia (C-12/C-13), y la pantalla de reportes puede salir junto con el lanzamiento o justo después.
+\* C-17 (lista de espera API) y C-16 (páginas del paciente) tienen el mismo largo y ambos bloquean C-18: van en paralelo. Los reportes (C-21, C-22) quedan fuera del camino crítico: la línea base de ausentismo se toma desde el registro de asistencia (C-12/C-13), y la pantalla de reportes puede sumarse al ensayo general (C-24) si ya está en `main`.
 
 ### Plan óptimo con 3 agentes
 
@@ -135,7 +134,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 | 9 | C-14 reserva-online-api | C-15 gestion-turno-y-recordatorios-api | C-13 agenda-pacientes-ui |
 | 10 | C-17 lista-espera-api | C-23 admin-saas | C-16 paginas-paciente-ui |
 | 11 | C-21 reportes-auditoria-exportacion-api | C-20 ficha-clinica-ui | C-18 lista-espera-ui |
-| 12 | C-24 lanzamiento-produccion | C-22 reportes-auditoria-ui | C-24 lanzamiento-produccion |
+| 12 | C-24 ensayo-general-local | C-22 reportes-auditoria-ui | C-24 ensayo-general-local |
 
 > **Equipo de 5 personas**: el reparto real por persona lo propone la fase `team-mode` (`fichas verify` / `split`). Las 2 personas extra rinden más como revisores de los changes CRITICO y ALTO, y adelantando mockups.
 
@@ -641,24 +640,23 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 
 ## FASE 9 — Lanzamiento
 
-### [C-24] `lanzamiento-produccion`
+### [C-24] `ensayo-general-local`: prueba de integración y ensayo general en local
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m1
-- **Resultado**: el MVP queda en producción con un consultorio piloto. Prueba de humo de punta a punta: reservar, recibir el email, cancelar, aceptar la oferta en la lista de espera y registrar asistencia. Copias de seguridad verificadas y checklist legal revisado.
-- **Zona**: `docs/`, `backend/src/main/resources/`, `frontend/public/`
+- **Resultado**: el sistema integrado en `main` corre en local contra PostgreSQL (DD-17) y el flujo completo pasa de punta a punta con datos ficticios: registro y verificación del odontólogo, configuración del consultorio, reserva online, email en Mailpit, cancelación, oferta a la lista de espera aceptada y registro de asistencia. La demo final queda ensayada con un guion reproducible.
+- **Zona**: `docs/`, `backend/src/test/`, `docker-compose.yml`
 - **Scope**:
-  - Prueba de humo de punta a punta en producción con datos ficticios.
-  - Headers de seguridad: CSP, HSTS y `Referrer-Policy` en el hosting estático.
-  - SPF, DKIM y DMARC si hay dominio propio (PA-08).
-  - Copias de seguridad verificadas o `pg_dump` cifrado (PA-13).
-  - Límites del plan gratuito definidos (PA-01).
-  - Checklist legal (PA-07): términos, política de privacidad, contrato de encargado del tratamiento.
-  - Alta del consultorio piloto.
-  - Medición de la línea base de ausentismo.
+  - Levantar el sistema desde cero en local: `docker compose up` (PostgreSQL con `btree_gist` y Mailpit), `./gradlew bootRun` con perfil `dev` y `vite dev`. Todas las migraciones de Flyway corren sobre una base vacía.
+  - Prueba de integración de punta a punta del flujo principal sobre PostgreSQL real (Testcontainers), con el tick y el outbox incluidos.
+  - Ensayo manual del flujo completo en el navegador, con los emails revisados en Mailpit.
+  - Datos ficticios para la demo, sin datos reales de pacientes.
+  - Guion de la demo y checklist del ensayo en `docs/demo.md`, con los pasos para reiniciar el entorno entre ensayos.
+  - Registro de los defectos encontrados: cada uno se corrige en la ficha que lo originó o en un change nuevo.
+  - **Fuera de alcance (DD-17)**: despliegue en Neon, Render o Netlify, headers del hosting, SPF/DKIM/DMARC, copias de seguridad en la nube, límites del plan gratuito, checklist legal, consultorio piloto y línea base de ausentismo. PA-01, PA-07, PA-08 y PA-13 quedan abiertas por si se retoma un lanzamiento.
 - **Dependencias**: `C-03, C-16, C-18, C-20, C-23`
-- **Governance**: ALTO
+- **Governance**: MEDIO
 - **Leer antes**:
-  - `knowledge-base/12_despliegue_y_entornos.md`
-  - `knowledge-base/10_preguntas_abiertas.md` PA-01, PA-07, PA-08, PA-13
-  - `knowledge-base/11_notificaciones_email.md` §Entregabilidad
-  - `knowledge-base/01_vision_y_objetivos.md` §Métricas de éxito
+  - `knowledge-base/07_flujos_principales.md`
+  - `knowledge-base/06_funcionalidades.md`
+  - `knowledge-base/12_despliegue_y_entornos.md` §Entornos (fila Local)
+  - `knowledge-base/09_decisiones_y_supuestos.md` DD-17

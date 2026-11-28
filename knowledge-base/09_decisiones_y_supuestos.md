@@ -130,7 +130,7 @@
 - C-03 se cierra sin la verificación en producción (tareas 3.2, 4.x y 5.x descartadas).
 - En local el trabajo periódico lo corre `TickProgramado` cada 5 minutos; el tick externo no hace falta.
 - El email sale a Mailpit (perfil `dev`). El proveedor con API HTTP (PA-03) deja de ser urgente.
-- C-24 (`lanzamiento-produccion`) supone un despliegue: hay que redefinirla o descartarla.
+- C-24 se redefinió como `ensayo-general-local`: prueba de integración y ensayo general de la demo en local (ver `CHANGES.md`).
 - Los riesgos ligados al hosting gratuito (CU-hours de Neon, IP detrás de un proxy, memoria de 512 MB) no aplican mientras no haya despliegue.
 **Decidido por**: la usuaria (m1), el 2026-11-28.
 
