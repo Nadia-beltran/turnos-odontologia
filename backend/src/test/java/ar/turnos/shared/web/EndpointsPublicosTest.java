@@ -3,6 +3,9 @@ package ar.turnos.shared.web;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -19,12 +22,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import ar.turnos.shared.security.SecurityConfig;
 import ar.turnos.shared.internal.CookieProbeController;
 import ar.turnos.shared.internal.TickController;
+import ar.turnos.shared.tick.TickRunner;
 
 /**
  * Specs service-health e internal-tick (C-03, design D3 a D6). Slice web sin base de datos:
@@ -40,6 +45,10 @@ class EndpointsPublicosTest {
 
     @Autowired
     MockMvc mvc;
+
+    // El trabajo real del tick (outbox) lo prueba TickEndpointIntegrationTest con PostgreSQL.
+    @MockitoBean
+    TickRunner tickRunner;
 
     // --- service-health ---
 
@@ -93,6 +102,7 @@ class EndpointsPublicosTest {
                 .andExpect(header().doesNotExist("Set-Cookie"))
                 .andReturn();
         org.assertj.core.api.Assertions.assertThat(res.getRequest().getSession(false)).isNull();
+        verify(tickRunner).ejecutar();
     }
 
     @Test
@@ -101,6 +111,7 @@ class EndpointsPublicosTest {
             mvc.perform(post("/api/internal/tick").header("X-Tick-Secret", SECRETO))
                     .andExpect(status().isNoContent());
         }
+        verify(tickRunner, times(2)).ejecutar();
     }
 
     @Test
@@ -112,6 +123,7 @@ class EndpointsPublicosTest {
                 .andExpect(jsonPath("$.detail").value(TickController.DETALLE_RECHAZO))
                 .andExpect(content().string(not(containsString("otro-valor-incorrecto"))))
                 .andExpect(content().string(not(containsString(SECRETO))));
+        verify(tickRunner, never()).ejecutar();
     }
 
     @Test
@@ -120,6 +132,7 @@ class EndpointsPublicosTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value(TickController.DETALLE_RECHAZO));
+        verify(tickRunner, never()).ejecutar();
     }
 
     // --- regresión: la cadena general no cambió ---

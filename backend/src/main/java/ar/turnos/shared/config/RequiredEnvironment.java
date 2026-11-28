@@ -13,8 +13,8 @@ public final class RequiredEnvironment {
 
     /**
      * Variables sin valor por defecto en el perfil prod.
-     * Las de email (SPRING_MAIL_* o la API key del proveedor) vuelven a ser obligatorias
-     * en C-05: el hosting gratuito bloquea el SMTP saliente (DD-16).
+     * Las de email (SPRING_MAIL_* o la API key del proveedor) son opcionales hasta que se elija
+     * un proveedor con API HTTP (PA-03): el hosting gratuito bloquea el SMTP saliente (DD-16).
      */
     public static final List<String> PROD = List.of(
             "SPRING_DATASOURCE_URL",

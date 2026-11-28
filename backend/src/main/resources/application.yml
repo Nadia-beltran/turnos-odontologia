@@ -72,7 +72,13 @@ spring:
     hikari:
       maximum-pool-size: 3
       minimum-idle: 0
-  # Sin spring.mail hasta C-05: Render gratuito bloquea el SMTP saliente (DD-16).
+  # SMTP opcional: Render gratuito lo bloquea (DD-16) y el proveedor con API HTTP está pendiente (PA-03).
+  # Sin host, la app arranca igual y los envíos fallan y se reintentan en el outbox (C-05).
+  mail:
+    host: ${SPRING_MAIL_HOST:}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
 
 server:
   port: ${PORT:8080}                    # Render inyecta PORT

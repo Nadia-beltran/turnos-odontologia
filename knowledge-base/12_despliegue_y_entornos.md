@@ -7,7 +7,7 @@ Restricción: **presupuesto cero**. Todo corre en planes gratuitos. La elección
 | Entorno | Frontend | Backend | Base de datos | Email |
 |---|---|---|---|---|
 | Local | `vite dev`, con proxy `/api` → `localhost:8080` (configurado en `vite.config.ts`) | `./gradlew bootRun` con perfil `dev` | PostgreSQL en Docker (`docker compose`) | Servidor SMTP de prueba local (por ejemplo, Mailpit en Docker): ningún email sale a Internet |
-| Producción | Netlify (`_redirects` reenvía `/api/*` con 200) | Render Free, Docker (`backend/Dockerfile`), tick cada 10 min desde cron-job.org | Neon Free (PG 17 con `btree_gist`) | Pendiente para C-05: proveedor con API HTTP, porque Render Free bloquea el SMTP (ver 11) |
+| Producción | Netlify (`_redirects` reenvía `/api/*` con 200) | Render Free, Docker (`backend/Dockerfile`), tick cada 10 min desde cron-job.org | Neon Free (PG 17 con `btree_gist`) | Pendiente (PA-03): proveedor con API HTTP, porque Render Free bloquea el SMTP (ver 11) |
 
 Un entorno de *staging* no entra en v1 por costo y cuotas. Las ramas se validan en local y en CI.
 

@@ -36,8 +36,16 @@ El valor del secreto del tick y el del header recibido MUST NOT aparecer en logs
 - **THEN** ni los logs ni la respuesta contienen el valor recibido ni el valor configurado
 
 ### Requirement: Tick idempotente
-Recibir el tick dos veces seguidas SHALL tener el mismo efecto observable que recibirlo una vez. En este change el tick no procesa nada; los changes que le agreguen trabajo MUST conservar esta propiedad.
+Un tick válido SHALL ejecutar las tareas periódicas (las mismas que corre la tarea programada interna) antes de responder 204. Un tick rechazado MUST NOT ejecutar ninguna. Recibir el tick dos veces seguidas SHALL tener el mismo efecto observable que recibirlo una vez.
+
+#### Scenario: Tick válido procesa el outbox
+- **WHEN** hay una notificación pendiente y vencida y el cron envía un tick válido
+- **THEN** la respuesta es 204 y la notificación queda enviada
+
+#### Scenario: Tick rechazado no procesa
+- **WHEN** hay una notificación pendiente y vencida y llega un tick con un secreto incorrecto
+- **THEN** la respuesta es 401 y la notificación sigue pendiente
 
 #### Scenario: Ticks consecutivos
 - **WHEN** el cron envía dos ticks válidos seguidos
-- **THEN** ambos responden 204 y el estado del sistema no cambia
+- **THEN** ambos responden 204 y ninguna notificación se envía dos veces

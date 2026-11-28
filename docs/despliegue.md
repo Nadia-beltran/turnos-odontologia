@@ -46,12 +46,12 @@ flowchart LR
    |---|---|
    | `SPRING_DATASOURCE_URL` / `USERNAME` / `PASSWORD` | Los de Neon (paso 1) |
    | `APP_BASE_URL` | URL pública de Netlify (paso 3). Mientras no exista, cualquier URL `https://` provisoria |
-   | `APP_MAIL_FROM` | `Estudio Sonrisa <no-reply@example.invalid>` hasta C-05 |
+   | `APP_MAIL_FROM` | `Estudio Sonrisa <no-reply@example.invalid>` hasta tener proveedor (PA-03) |
    | `APP_MAIL_DAILY_QUOTA` | `300` |
    | `APP_INTERNAL_TICK_SECRET` | El secreto generado |
    | `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | Administrador SaaS inicial. Contraseña larga y única |
 
-   No hacen falta `SPRING_MAIL_*` hasta C-05: Render Free bloquea el SMTP saliente.
+   Las `SPRING_MAIL_*` son opcionales: Render Free bloquea el SMTP saliente. Sin ellas el backend arranca y los emails quedan reintentándose en el outbox hasta que se elija un proveedor con API HTTP (PA-03).
 5. Anotar la URL del servicio, por ejemplo `https://turnos-backend.onrender.com`.
 
 **Si el arranque falla**, en **Logs**:

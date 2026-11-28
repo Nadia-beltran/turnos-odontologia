@@ -7,7 +7,7 @@ Garantiza que el backend en producción nunca arranque con configuración incomp
 ## ADDED Requirements
 
 ### Requirement: Variables obligatorias del perfil de producción
-Con el perfil `prod` activo, el backend SHALL exigir con valor no vacío estas variables: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `APP_BASE_URL`, `APP_MAIL_FROM`, `APP_MAIL_DAILY_QUOTA`, `APP_INTERNAL_TICK_SECRET`, `APP_ADMIN_EMAIL` y `APP_ADMIN_PASSWORD`. Hasta que exista un proveedor de email (C-05), las variables `SPRING_MAIL_*` MUST NOT ser obligatorias.
+Con el perfil `prod` activo, el backend SHALL exigir con valor no vacío estas variables: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `APP_BASE_URL`, `APP_MAIL_FROM`, `APP_MAIL_DAILY_QUOTA`, `APP_INTERNAL_TICK_SECRET`, `APP_ADMIN_EMAIL` y `APP_ADMIN_PASSWORD`. Hasta que se elija un proveedor de email con API HTTP (PA-03), las variables `SPRING_MAIL_*` MUST NOT ser obligatorias y el backend SHALL arrancar sin ellas.
 
 #### Scenario: Configuración completa sin SMTP
 - **WHEN** el backend arranca en `prod` con todas las variables obligatorias y sin ninguna `SPRING_MAIL_*`

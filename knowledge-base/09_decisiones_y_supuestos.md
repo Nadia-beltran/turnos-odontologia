@@ -117,7 +117,7 @@
 - Supabase: se pausa después de 7 días sin actividad y no tiene backups en el plan gratuito.
 - Oracle Always Free: siempre encendido, pero pide tarjeta, la capacidad es incierta y el mantenimiento es manual.
 
-**Trade-offs aceptados**: el servicio depende de que el cron funcione para no dormirse; si falla, el paciente sufre un arranque en frío. Es una plataforma por pieza, con cuatro cuentas. El email queda **fuera de esta DD**: Render Free impide el SMTP, así que C-05 tiene que elegir un proveedor con API HTTP (PA-03, parte de email).
+**Trade-offs aceptados**: el servicio depende de que el cron funcione para no dormirse; si falla, el paciente sufre un arranque en frío. Es una plataforma por pieza, con cuatro cuentas. El email queda **fuera de esta DD**: Render Free impide el SMTP, así que hace falta un proveedor con API HTTP (PA-03, parte de email). C-05 dejó el envío detrás del puerto `EnviadorEmail`.
 **Fuentes**: changelog de Render sobre el bloqueo de SMTP; documentación de Neon sobre `btree_gist`; comparativas de planes gratuitos de 2026 (ver `docs/despliegue.md`).
 **Decidido por**: la usuaria, el 2026-11-28 (change `c-03-despliegue-esqueleto`).
 

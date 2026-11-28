@@ -13,10 +13,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
+import ar.turnos.shared.tick.TickRunner;
+
 /**
  * Tick externo (spec internal-tick, C-03 design D4). Lo llama un cron cada 10 minutos para
- * mantener despierto el servicio. En C-03 no procesa nada; C-05 y C-15 le agregan trabajo
- * idempotente. Se autentica solo con el header {@code X-Tick-Secret}: sin sesión ni CSRF.
+ * mantener despierto el servicio y corre las tareas periódicas ({@link TickRunner}, C-05), que son
+ * idempotentes. Se autentica solo con el header {@code X-Tick-Secret}: sin sesión ni CSRF.
  */
 @RestController
 public class TickController {
@@ -26,10 +28,12 @@ public class TickController {
     private static final Logger log = LoggerFactory.getLogger(TickController.class);
 
     private final byte[] secreto;
+    private final TickRunner tickRunner;
 
     /** Sin secreto configurado (por ejemplo, en dev) todo tick se rechaza. */
-    public TickController(@Value("${app.internal-tick-secret:}") String secreto) {
+    public TickController(@Value("${app.internal-tick-secret:}") String secreto, TickRunner tickRunner) {
         this.secreto = secreto.getBytes(StandardCharsets.UTF_8);
+        this.tickRunner = tickRunner;
     }
 
     @PostMapping("/api/internal/tick")
@@ -41,6 +45,7 @@ public class TickController {
             return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, DETALLE_RECHAZO))
                     .build();
         }
+        tickRunner.ejecutar();
         return ResponseEntity.noContent().build();
     }
 

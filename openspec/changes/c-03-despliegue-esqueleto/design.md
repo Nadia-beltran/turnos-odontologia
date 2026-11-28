@@ -31,8 +31,8 @@ Netlify + Render + Neon + cron-job.org.
 - **cron-job.org**: permite `POST` con headers propios.
 - La DD-16 anota los límites vigentes con fecha y aclara que hay que reconfirmarlos en las páginas oficiales.
 
-### D2. Email diferido a C-05
-Render gratuito bloquea el SMTP saliente (25, 465 y 587). Se sacan las cuatro `SPRING_MAIL_*` de `RequiredEnvironment.PROD` y el bloque `spring.mail` del perfil `prod`. Si quedara, el placeholder sin resolver rompería el arranque o activaría la autoconfiguración de mail. C-05 elige un proveedor con API HTTP (con `APP_MAIL_API_KEY`) y vuelve a declarar sus variables obligatorias.
+### D2. Email diferido (SMTP opcional en prod)
+Render gratuito bloquea el SMTP saliente (25, 465 y 587). Se sacan las cuatro `SPRING_MAIL_*` de `RequiredEnvironment.PROD` y el bloque `spring.mail` del perfil `prod`. Si quedara, el placeholder sin resolver rompería el arranque o activaría la autoconfiguración de mail. **Ajuste al fusionar con C-05**: C-05 entró antes con un enviador SMTP que necesita un `JavaMailSender`, así que el perfil `prod` vuelve a tener `spring.mail` pero con valores por defecto vacíos (`${SPRING_MAIL_HOST:}`, puerto 587). El backend arranca sin configurar email; los envíos fallan y el outbox los reintenta hasta `FALLIDA`. Lo cubre `MailOpcionalEnProdTest`. Cuando se elija el proveedor con API HTTP (PA-03), sus variables vuelven a ser obligatorias. El tick externo llama a `TickRunner` de C-05 (tarea 2.6).
 - Alternativa descartada: valores de relleno en Render, porque ocultan la falta de configuración real.
 
 ### D3. Seguridad: cadenas separadas
@@ -73,7 +73,7 @@ En `_redirects` se reemplaza el placeholder por `https://<servicio>.onrender.com
 
 - **Las condiciones de los planes gratuitos cambian** → la DD-16 se escribe con fecha y fuentes, y `docs/despliegue.md` explica cómo migrar cada pieza.
 - **Arranque en frío de Render (alrededor de un minuto)** si el cron falla → cron cada 10 minutos (por debajo del corte de 15) y alertas de falla de cron-job.org al email de m1.
-- **El cron mantiene Neon despierto si el tick toca la base** → en este change no la toca. C-05 tiene que medir las CU-hours (100/mes) cuando el tick procese el outbox.
+- **El cron mantiene Neon despierto si el tick toca la base** → desde la fusión con C-05 la toca: el tick externo (cada 10 min) y `TickProgramado` (cada 5 min) consultan el outbox, y Neon se apaga recién a los 5 min sin conexiones. Puede que no se apague nunca y supere las 100 CU-hours/mes. Se mide en el primer despliegue (5.4); si no alcanza, apagar `TickProgramado` en prod (`app.tick.programado=false`) y dejar solo el cron.
 - **512 MB con una JVM de Spring Boot** → flags de memoria y verificación del uso real en el panel de Render. Si no alcanza, se reevalúa el hosting (riesgo alto para PA-03).
 - **Ruta exenta de CSRF** → solo acepta el secreto, no lee cookies ni crea sesión, y tiene tests de que la cadena general sigue exigiendo CSRF.
 - **El email queda sin resolver** → PA-03 queda resuelta en parte, con un bloqueo explícito para C-05 en `10_preguntas_abiertas.md`.

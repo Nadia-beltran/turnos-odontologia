@@ -7,6 +7,7 @@
 - [x] 1.1 Escribir primero, en `RequiredEnvironmentTest`, los casos de la spec: configuración completa sin `SPRING_MAIL_*` no falla, falta `APP_INTERNAL_TICK_SECRET`, faltan dos variables a la vez (las nombra a ambas y no muestra valores). Verificar que fallan
 - [x] 1.2 Quitar las cuatro `SPRING_MAIL_*` de `RequiredEnvironment.PROD` con un comentario que remita a C-05. Verificar con `./gradlew test --tests '*RequiredEnvironmentTest'`
 - [x] 1.3 En el perfil `prod` de `application.yml`: quitar el bloque `spring.mail`, agregar `server.port: ${PORT:8080}`, `server.forward-headers-strategy: framework` y HikariCP `maximum-pool-size: 3` y `minimum-idle: 0`. Verificar que el perfil `dev` no cambia (`git diff` acotado al bloque `prod`)
+- [x] 1.4 Al fusionar con C-05 (enviador SMTP): volver a declarar `spring.mail` en `prod` con valores por defecto vacíos para que exista el `JavaMailSender` y el backend arranque sin email. Verificar con `MailOpcionalEnProdTest`
 
 ## 2. Endpoints mínimos (specs `service-health` e `internal-tick`, design D3 a D6)
 
@@ -21,6 +22,9 @@
 - [x] 2.3 Crear `shared/internal/TickController` con la comparación en tiempo constante (`MessageDigest.isEqual`) contra `app.internal-tick-secret` y un log sin valores. Crear `shared/internal/CookieProbeController` con `ResponseCookie`
 - [x] 2.4 Agregar en `SecurityConfig` la cadena `@Order(1)` con `securityMatcher` limitado a las tres rutas exactas, `permitAll`, `STATELESS` y CSRF desactivado solo ahí (design D3). Verificar que pasan todos los tests de 2.1 y que siguen verdes `ApiProblemDetailsTest` y las suites de tenancy y auditoría (`./gradlew build`; los de integración, en CI si no hay Docker local)
 - [x] 2.5 Verificar con una búsqueda (`grep`) que ningún log ni mensaje de excepción de `shared/internal` interpola el header ni la propiedad del secreto
+- [x] 2.6 Al fusionar con C-05: el tick válido llama a `TickRunner.ejecutar()`. Verificar con `EndpointsPublicosTest` (se llama solo con secreto válido) y `TickEndpointIntegrationTest` (tick válido deja la notificación `ENVIADA`, rechazado la deja `PENDIENTE`; corre en CI)
+
+> **Alcance del PR #8** (decisión de m1, 2026-11-28): se fusiona el código y la documentación sin desplegar. Las tareas 3.2, 4.x y 5.x quedan pendientes para cuando m1 cree las cuentas; la ficha C-03 no se marca `[x]` en `CHANGES.md` ni se archiva este change hasta completarlas.
 
 ## 3. Imagen del backend (design D7)
 
@@ -49,4 +53,4 @@
 - [x] 6.3 Actualizar `knowledge-base/12_despliegue_y_entornos.md` (tabla de producción) y `knowledge-base/08_arquitectura_propuesta.md` §Variables de entorno (las `SPRING_MAIL_*` pasan a opcionales hasta C-05 y se suma `PORT`), y las filas Email y Hosting de `CLAUDE.md`
 - [x] 6.4 Escribir `docs/despliegue.md`: arquitectura (diagrama Mermaid navegador → Netlify → Render → Neon, más cron-job.org → tick), alta de cada servicio, variables sin valores, generación y rotación del secreto, verificación (sección 5), cómo diagnosticar un arranque fallido y cómo migrar cada pieza si cambia un plan gratuito
 - [x] 6.5 Crear y mantener `knowledge-base/entrega/C-03.md` (handoff de equipo) con la evidencia de las secciones 3 a 5
-- [ ] 6.6 Correr `openspec validate c-03-despliegue-esqueleto` y `./gradlew build` y `npm run build` en verde antes de pedir autorización para el PR
+- [x] 6.6 Correr `openspec validate c-03-despliegue-esqueleto` y `./gradlew build` y `npm run build` en verde antes de pedir autorización para el PR
