@@ -60,7 +60,7 @@ No se pudo verificar, porque los jars de Spring Session no están descargados: l
 - La ficha pedía "la búsqueda por email del login es el único uso". La recuperación también busca por email sin consultorio conocido; por eso comparten el mismo bloque (pregunta abierta 2).
 
 ### D3 — Migraciones `V5` y `V5_1`
-- `V5__spring_session.sql`: copia del esquema oficial de Spring Session JDBC para PostgreSQL (`SPRING_SESSION` y `SPRING_SESSION_ATTRIBUTES` con sus índices). `spring.session.jdbc.initialize-schema: never`: el esquema lo maneja Flyway (DD-13). No hay entidades sobre esas tablas, así que `validate` no las toca.
+- `V5__spring_session.sql` (verificado en la tarea 1.1: el jar `spring-session-jdbc:4.2.0` trae el script en `org/springframework/session/jdbc/schema-postgresql.sql`, tal como supone este diseño): copia del esquema oficial de Spring Session JDBC para PostgreSQL (`SPRING_SESSION` y `SPRING_SESSION_ATTRIBUTES` con sus índices). `spring.session.jdbc.initialize-schema: never`: el esquema lo maneja Flyway (DD-13). No hay entidades sobre esas tablas, así que `validate` no las toca.
 - `V5_1__auth_cuentas.sql`:
   - `ALTER TABLE usuario ADD intentos_fallidos smallint NOT NULL DEFAULT 0, ADD bloqueado_hasta timestamptz`.
   - `token_cuenta`: `id uuid PK`, `usuario_id uuid NOT NULL FK`, `consultorio_id uuid NULL FK`, `tipo varchar(30) CHECK IN ('VERIFICACION_EMAIL', 'RECUPERACION_CONTRASENA')`, `token_hash char(64) NOT NULL UNIQUE`, `expira_at timestamptz NOT NULL`, `usado_at timestamptz`, `created_at`. Índice por `(usuario_id, tipo)`.
@@ -84,7 +84,7 @@ No se pudo verificar, porque los jars de Spring Session no están descargados: l
 - **Login JSON** en un controller propio (no `formLogin`): `AuthenticationManager` con `DaoAuthenticationProvider` (BCrypt, `UserDetailsService` sobre D2), y después `SecurityContextRepository.saveContext`, cambio de id de sesión (`ChangeSessionIdAuthenticationStrategy`) y rotación del token CSRF (`CsrfAuthenticationStrategy`), compuestos en la `SessionAuthenticationStrategy`.
 - **Principal en sesión**: un record serializable `UsuarioSesion(usuarioId, consultorioId, rol, email)`. Solo identificadores: `GET /me` relee usuario y consultorio de la base (spec "Usuario actual"). Autoridad `ROLE_<rol>`.
 - **CSRF para SPA**: `csrf.spa()` (verificado en Spring Security 7.2.0, ver Context). Como su handler no carga el token diferido, un filtro mínimo después de `CsrfFilter` llama a `CsrfToken.getToken()` para que la cookie `XSRF-TOKEN` salga desde la primera respuesta, incluida la 401 de `/me`.
-- **Spring Session JDBC**: `org.springframework.boot:spring-boot-starter-session-jdbc` (versión del BOM 4.2.0; Spring Session 4.2.0) y `spring-boot-starter-session-jdbc-test` para tests. Cookie `SESSION` con `server.servlet.session.cookie.http-only: true`, `secure: true`, `same-site: lax`; vencimiento por inactividad de 8 h (RN-AU-06) con la propiedad que confirme la tarea 4.1. La limpieza de sesiones vencidas usa el cron propio de Spring Session.
+- **Spring Session JDBC**: `org.springframework.boot:spring-boot-starter-session-jdbc` (versión del BOM 4.2.0; Spring Session 4.2.0) y `spring-boot-starter-session-jdbc-test` para tests. Cookie `SESSION` con `server.servlet.session.cookie.http-only: true`, `secure: true`, `same-site: lax`; vencimiento por inactividad de 8 h (RN-AU-06) con `spring.session.timeout` (confirmada en los metadatos de `spring-boot-session` 4.2.0; la tarea 1.2 ya la puso en `application.yml`). La limpieza de sesiones vencidas usa el cron propio de Spring Session.
 - **Method security**: `@EnableMethodSecurity`. En C-06 solo lo usa `POST /verificar-email/reenviar` (`hasRole('ODONTOLOGO')`); el 403 por rol se prueba con un controller solo de test, y las fichas siguientes anotan sus controllers.
 - **Reenvío de verificación**: con sesión, dentro del contexto del consultorio que pone D7; carga el usuario de la sesión, rechaza con 409 si ya está verificado y, si no, emite un token nuevo (D4) y encola `VERIFICACION_EMAIL`. No necesita modo sistema.
 - **Logout**: endpoint propio que invalida la sesión y expira la cookie; responde 204.
@@ -175,6 +175,10 @@ Los dos ejemplos de la consigna anterior **sí** están en la ficha: el límite 
 - [IP del proxy en lugar de la del cliente: todos comparten un balde detrás del reenvío `/api`] → hasta que C-03 configure las cabeceras reenviadas, el límite debe ser holgado; se revisa en C-03.
 - [Contraseñas de más de 72 bytes: BCrypt ignora el resto] → se valida un máximo (pregunta abierta 9).
 - [Conflicto con la cadena de seguridad de C-03 si se fusiona antes o después] → quien fusione segundo integra las reglas en una sola cadena o en dos con `securityMatcher` disjuntos (pregunta abierta 10).
+
+## Cambios fuera de zona durante el apply
+
+- **Fixtures de test de C-05 borrados**: `backend/src/test/resources/templates/email/verificacion_email.{html,txt}`. *Motivo*: las plantillas reales de C-06 (`src/main/resources/templates/email/verificacion_email.*` y `recuperacion_contrasena.*`) tienen el mismo nombre; en el classpath de test el fixture tapaba a la real y ningún test podía renderizarla. Autorizado por el equipo (2026-11-28). No existía fixture de `recuperacion_contrasena`; los demás fixtures y el código main de C-05 no se tocaron, y los tests de C-05 pasan sin modificarlos.
 
 ## Migration Plan
 

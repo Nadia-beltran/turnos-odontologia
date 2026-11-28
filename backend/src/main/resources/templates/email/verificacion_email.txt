@@ -1,0 +1,6 @@
+Hola [(${nombre})], confirmá tu email para activar tu consultorio:
+[(${link})]
+
+El link vence en 48 horas. Si no pediste esta cuenta, ignorá este mensaje.
+
+[(${marca})] · herramienta de turnos
