@@ -42,6 +42,15 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// Un único jar ejecutable con nombre fijo para el Dockerfile (C-03, design D7).
+tasks.named('bootJar') {
+	archiveFileName = 'app.jar'
+}
+
+tasks.named('jar') {
+	enabled = false
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 	// pgjdbc rechaza zonas como America/Buenos_Aires contra PostgreSQL 15; el sistema trabaja en UTC (RN-EX-02).

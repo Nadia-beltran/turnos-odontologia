@@ -89,11 +89,21 @@ spring:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
+    # Neon se apaga sin conexiones abiertas (design D8 de C-03).
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+  # SMTP opcional: Render gratuito lo bloquea (DD-16) y el proveedor con API HTTP está pendiente (PA-03).
+  # Sin host, la app arranca igual y los envíos fallan y se reintentan en el outbox (C-05).
   mail:
-    host: ${SPRING_MAIL_HOST}
-    port: ${SPRING_MAIL_PORT}
-    username: ${SPRING_MAIL_USERNAME}
-    password: ${SPRING_MAIL_PASSWORD}
+    host: ${SPRING_MAIL_HOST:}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+
+server:
+  port: ${PORT:8080}                    # Render inyecta PORT
+  forward-headers-strategy: framework   # TLS termina en Netlify/Render (X-Forwarded-Proto)
 
 app:
   base-url: ${APP_BASE_URL}
