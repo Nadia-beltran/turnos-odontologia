@@ -1,0 +1,6 @@
+Hola [(${nombre})], pediste restablecer tu contraseña:
+[(${link})]
+
+El link sirve una sola vez y vence en 1 hora. Si no lo pediste, ignorá este mensaje.
+
+[(${marca})] · herramienta de turnos

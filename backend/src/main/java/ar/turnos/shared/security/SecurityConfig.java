@@ -1,32 +1,54 @@
 package ar.turnos.shared.security;
 
+import java.io.IOException;
+import java.util.List;
+
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.DeferredCsrfToken;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 import ar.turnos.shared.web.ProblemResponses;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Seguridad inicial (design D8): toda ruta requiere autenticación, sin login de formulario
- * ni HTTP Basic, con CSRF activo. C-03 y C-06 abren explícitamente lo que corresponda.
+ * Seguridad (C-01 D8 y C-06 D5): toda ruta requiere sesión salvo las 5 rutas públicas de autenticación; sin form login
+ * ni HTTP Basic; sesión en servidor (Spring Session JDBC) y CSRF para SPA con la cookie {@code XSRF-TOKEN}.
  * Los rechazos responden en formato Problem Details (spec api-errors).
  */
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Únicas rutas públicas por ahora (C-03, design D3). Cualquier otra ruta sigue cerrada. */
+    /** Únicas rutas públicas sin sesión (C-03, design D3). Cualquier otra ruta sigue cerrada. */
     static final String[] RUTAS_PUBLICAS_SIN_SESION = {
             "/api/health", "/api/internal/tick", "/api/internal/cookie-probe" };
 
     /**
      * Cadena de las rutas sin sesión: no crea ni lee sesión, no usa CSRF (no hay cookies de
      * sesión que proteger) y el tick se autentica con su propio secreto en el controller.
+     * Va primero y con {@code securityMatcher}: la cadena de abajo no tiene matcher y captura todo lo demás.
      */
     @Bean
     @Order(1)
@@ -44,19 +66,70 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /** Rutas de {@code /api/auth} accesibles sin sesión. El resto de la API exige autenticación. */
+    private static final String[] RUTAS_PUBLICAS = { "/api/auth/registro", "/api/auth/login",
+            "/api/auth/verificar-email", "/api/auth/recuperar", "/api/auth/restablecer" };
+
     @Bean
     @Order(2)
-    SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, SecurityContextRepository contextRepository,
+            CookieCsrfTokenRepository csrfRepository, ObjectProvider<SecurityExtension> extensiones) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, RUTAS_PUBLICAS).permitAll()
+                        .anyRequest().authenticated())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .csrf(Customizer.withDefaults())
+                .securityContext(sc -> sc.securityContextRepository(contextRepository))
+                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfRepository))
+                .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, e) -> ProblemResponses.write(
                                 request, response, HttpStatus.UNAUTHORIZED, "Se requiere iniciar sesión."))
                         .accessDeniedHandler((request, response, e) -> ProblemResponses.write(
                                 request, response, HttpStatus.FORBIDDEN, "No tenés permiso para esta acción.")));
+        for (SecurityExtension extension : extensiones.orderedStream().toList()) {
+            extension.aplicar(http);
+        }
         return http.build();
+    }
+
+    /** Punto de enganche para que {@code auth} sume sus filtros sin que esta clase dependa de él. */
+    public interface SecurityExtension {
+
+        void aplicar(HttpSecurity http) throws Exception;
+    }
+
+    @Bean
+    SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    CookieCsrfTokenRepository csrfTokenRepository() {
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    /** Al iniciar sesión: cambia el id de sesión y rota el token CSRF (spec user-session). */
+    @Bean
+    SessionAuthenticationStrategy sessionAuthenticationStrategy(CookieCsrfTokenRepository csrfRepository) {
+        return new CompositeSessionAuthenticationStrategy(List.of(
+                new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfRepository)));
+    }
+
+    /**
+     * El handler SPA no carga el token diferido: sin este filtro la cookie {@code XSRF-TOKEN} no sale hasta que alguien
+     * lo lea, y el frontend la necesita desde la primera respuesta, incluida la 401 de {@code /me} (design D5).
+     */
+    static final class CsrfCookieFilter extends OncePerRequestFilter {
+
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            if (request.getAttribute(DeferredCsrfToken.class.getName()) instanceof DeferredCsrfToken diferido) {
+                diferido.get().getToken();
+            }
+            chain.doFilter(request, response);
+        }
     }
 }

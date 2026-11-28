@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{_layout.html :: encabezado}"></div>
+<p style="font-family: sans-serif;">Hola <span th:text="${nombre}">Nombre</span>, pediste restablecer tu contraseña.</p>
+<p style="font-family: sans-serif;"><a th:href="${link}" th:text="${link}">Restablecer contraseña</a></p>
+<p style="font-family: sans-serif; font-size: 13px;">El link sirve una sola vez y vence en 1 hora. Si no lo pediste, ignorá este mensaje.</p>
+<div th:replace="~{_layout.html :: pie}"></div>
+</body>
+</html>
