@@ -25,26 +25,27 @@
 - [x] 2.6 Al fusionar con C-05: el tick válido llama a `TickRunner.ejecutar()`. Verificar con `EndpointsPublicosTest` (se llama solo con secreto válido) y `TickEndpointIntegrationTest` (tick válido deja la notificación `ENVIADA`, rechazado la deja `PENDIENTE`; corre en CI)
 
 > **Alcance del PR #8** (decisión de m1, 2026-11-28): se fusiona el código y la documentación sin desplegar. Las tareas 3.2, 4.x y 5.x quedan pendientes para cuando m1 cree las cuentas; la ficha C-03 no se marca `[x]` en `CHANGES.md` ni se archiva este change hasta completarlas.
-
+>
+> **Cierre** (m1, 2026-11-28, DD-17): el proyecto funciona solo en local. Las tareas 3.2, 4.x y 5.x se descartan sin hacerse; quedan tachadas y marcadas como cerradas para poder archivar el change.
 ## 3. Imagen del backend (design D7)
 
 - [x] 3.1 Crear `backend/Dockerfile` multi-etapa (JDK 17 para `bootJar -x test`, JRE 17 sin root, `JAVA_TOOL_OPTIONS` de poca memoria, `SPRING_PROFILES_ACTIVE=prod`) y `backend/.dockerignore` (`build/`, `.gradle/`, `.env*`)
-- [ ] 3.2 Verificar en local, si hay Docker: `docker build -t turnos-backend backend/`; correr el contenedor con `PORT=8080`, variables ficticias y el PostgreSQL de `docker-compose.yml`; `curl /api/health` → 200; `docker stats` con un límite de 512 MB sin OOM. Sin Docker local, registrar la verificación como pendiente para el primer despliegue en Render
+- [x] **Descartada (DD-17, solo local)**: ~~3.2 Verificar en local, si hay Docker: `docker build -t turnos-backend backend/`; correr el contenedor con `PORT=8080`, variables ficticias y el PostgreSQL de `docker-compose.yml`; `curl /api/health` → 200; `docker stats` con un límite de 512 MB sin OOM. Sin Docker local, registrar la verificación como pendiente para el primer despliegue en Render~~
 
 ## 4. Infraestructura (design D1, D8 y D9)
 
-- [ ] 4.1 **[m1]** Crear el proyecto en Neon (PG 17, región más cercana a la de Render) y anotar el host del *endpoint* directo. El agente verifica después del primer arranque: `SELECT extname FROM pg_extension WHERE extname='btree_gist'` devuelve una fila y `flyway_schema_history` tiene V1 a V3
-- [ ] 4.2 **[m1]** Crear el Web Service en Render (Docker, raíz `backend/`, plan Free, *health check* `/api/health`, autodeploy desde `main`) y cargar las variables obligatorias de `prod`. El agente arma la lista sin valores y genera el comando para crear un `APP_INTERNAL_TICK_SECRET` aleatorio de 32 bytes
-- [ ] 4.3 Reemplazar `BACKEND_POR_DEFINIR` en `frontend/public/_redirects` por el host real de Render
-- [ ] 4.4 **[m1]** Crear el sitio en Netlify (base `frontend/`, build `npm ci && npm run build`, publicación `dist`), confirmar que `_redirects` llega a `dist/` y anotar la URL pública. Con esa URL, actualizar `APP_BASE_URL` en Render
-- [ ] 4.5 **[m1]** Crear el cron en cron-job.org: `POST https://<frontend>/api/internal/tick` cada 10 minutos, header `X-Tick-Secret`, notificación de fallas al email de m1. El agente verifica en el historial del cron o en los logs de Render al menos tres respuestas 204 seguidas
+- [x] **Descartada (DD-17, solo local)**: ~~4.1 **[m1]** Crear el proyecto en Neon (PG 17, región más cercana a la de Render) y anotar el host del *endpoint* directo. El agente verifica después del primer arranque: `SELECT extname FROM pg_extension WHERE extname='btree_gist'` devuelve una fila y `flyway_schema_history` tiene V1 a V3~~
+- [x] **Descartada (DD-17, solo local)**: ~~4.2 **[m1]** Crear el Web Service en Render (Docker, raíz `backend/`, plan Free, *health check* `/api/health`, autodeploy desde `main`) y cargar las variables obligatorias de `prod`. El agente arma la lista sin valores y genera el comando para crear un `APP_INTERNAL_TICK_SECRET` aleatorio de 32 bytes~~
+- [x] **Descartada (DD-17, solo local)**: ~~4.3 Reemplazar `BACKEND_POR_DEFINIR` en `frontend/public/_redirects` por el host real de Render~~
+- [x] **Descartada (DD-17, solo local)**: ~~4.4 **[m1]** Crear el sitio en Netlify (base `frontend/`, build `npm ci && npm run build`, publicación `dist`), confirmar que `_redirects` llega a `dist/` y anotar la URL pública. Con esa URL, actualizar `APP_BASE_URL` en Render~~
+- [x] **Descartada (DD-17, solo local)**: ~~4.5 **[m1]** Crear el cron en cron-job.org: `POST https://<frontend>/api/internal/tick` cada 10 minutos, header `X-Tick-Secret`, notificación de fallas al email de m1. El agente verifica en el historial del cron o en los logs de Render al menos tres respuestas 204 seguidas~~
 
 ## 5. Verificación en producción (Resultado de la ficha)
 
-- [ ] 5.1 `curl -i https://<frontend>/api/health` → 200 `{"status":"UP"}`; `curl -i https://<frontend>/panel` → `index.html`
-- [ ] 5.2 Tick sin secreto → 401 Problem Details; con un secreto incorrecto → 401
-- [ ] 5.3 **[m1]** Prueba manual de cookie en el navegador: abrir `https://<frontend>/api/internal/cookie-probe` dos veces; la segunda devuelve `{"received":true}` y en DevTools la cookie figura con el dominio de Netlify, `SameSite=Lax`, `Secure` y `HttpOnly`. Guardar una captura sin datos sensibles
-- [ ] 5.4 Revisar en el panel de Render la memoria en reposo y después de las pruebas, y anotar el valor en `docs/despliegue.md`
+- [x] **Descartada (DD-17, solo local)**: ~~5.1 `curl -i https://<frontend>/api/health` → 200 `{"status":"UP"}`; `curl -i https://<frontend>/panel` → `index.html`~~
+- [x] **Descartada (DD-17, solo local)**: ~~5.2 Tick sin secreto → 401 Problem Details; con un secreto incorrecto → 401~~
+- [x] **Descartada (DD-17, solo local)**: ~~5.3 **[m1]** Prueba manual de cookie en el navegador: abrir `https://<frontend>/api/internal/cookie-probe` dos veces; la segunda devuelve `{"received":true}` y en DevTools la cookie figura con el dominio de Netlify, `SameSite=Lax`, `Secure` y `HttpOnly`. Guardar una captura sin datos sensibles~~
+- [x] **Descartada (DD-17, solo local)**: ~~5.4 Revisar en el panel de Render la memoria en reposo y después de las pruebas, y anotar el valor en `docs/despliegue.md`~~
 
 ## 6. Documentación y decisiones
 
