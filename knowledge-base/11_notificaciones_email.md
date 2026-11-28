@@ -47,6 +47,8 @@ Supuestos por turno: 1 confirmación + 1 recordatorio + 0,2 cancelaciones o repr
 
 ## Proveedor de email (pendiente, PA-03)
 
+> El backend corre en Render Free (DD-16), que bloquea el SMTP saliente (puertos 25, 465 y 587). El proveedor tiene que permitir el envío por **API HTTP**. Spring Mail por SMTP no funciona en ese plan.
+
 Criterios de elección:
 
 1. Plan gratuito permanente, sin vencimiento.
