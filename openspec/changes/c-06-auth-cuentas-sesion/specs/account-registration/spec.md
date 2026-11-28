@@ -98,6 +98,23 @@ Los tokens de verificación y de recuperación MUST tener al menos 128 bits alea
 - **WHEN** (CUANDO) se emite un token de verificación
 - **THEN** (ENTONCES) el registro del token contiene un hash SHA-256 de 64 caracteres hexadecimales y no contiene el token enviado por email
 
+### Requirement: Reenvío del link de verificación
+Un `ODONTOLOGO` con sesión y email sin verificar SHALL poder pedir un nuevo link de verificación (US-002): se emite un token nuevo con el mismo vencimiento de 48 h y se encola una nueva notificación `VERIFICACION_EMAIL` para su email. Si el email ya está verificado, el pedido MUST rechazarse sin encolar nada.
+
+#### Scenario: Reenvío con token vencido
+- **GIVEN** (DADO) un odontólogo con sesión, email sin verificar y un token de verificación emitido hace 49 h
+- **WHEN** (CUANDO) pide el reenvío y después envía el token nuevo a la verificación
+- **THEN** (ENTONCES) se encola una notificación `VERIFICACION_EMAIL` nueva para su email, y la verificación con el token nuevo deja el consultorio `ACTIVO`
+
+#### Scenario: Email ya verificado
+- **GIVEN** (DADO) un odontólogo con sesión y email verificado
+- **WHEN** (CUANDO) pide el reenvío
+- **THEN** (ENTONCES) la respuesta es 409 y no se encola ninguna notificación
+
+#### Scenario: Sin sesión
+- **WHEN** (CUANDO) se pide el reenvío sin sesión
+- **THEN** (ENTONCES) la respuesta es 401 y no se encola ninguna notificación
+
 ### Requirement: Administrador SaaS inicial
 Al arrancar, si están definidas las variables del administrador y no existe un usuario con ese email, el sistema SHALL crear un usuario `ADMIN_SAAS` sin consultorio, con email normalizado y verificado y contraseña BCrypt. Si ya existe, MUST NOT modificarlo.
 

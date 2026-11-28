@@ -4,7 +4,7 @@
 
 ## 0. Decisiones previas
 
-- [ ] 0.1 Revisar con el equipo las Open Questions 1 a 12 de `design.md` (las 13 a 17 quedan fuera de C-06 y no bloquean el apply) y registrar la decisión de cada una en ese mismo archivo (o confirmar el valor por defecto). Si cambia la 1 (evento de alta), la 2 (modo sistema) o la 5 (número de migración), actualizar specs y tareas con `openspec-update-change` antes de seguir. Verificar que ninguna queda sin decisión ni valor por defecto confirmado
+- [ ] 0.1 Revisar con el equipo las Open Questions 1 a 12 de `design.md` (las 14 a 17 quedan fuera de C-06 y no bloquean el apply) y registrar la decisión de cada una en ese mismo archivo (o confirmar el valor por defecto). Si cambia la 1 (evento de alta), la 2 (modo sistema) o la 5 (número de migración), actualizar specs y tareas con `openspec-update-change` antes de seguir. Verificar que ninguna queda sin decisión ni valor por defecto confirmado
 
 ## 1. Dependencias y esquema (design D3)
 
@@ -41,7 +41,8 @@
 - [ ] 6.2 Crear `ConsultorioRegistrado`, el generador de slug y `RegistroService` con el endpoint `POST /api/auth/registro` (202 con cuerpo fijo; email existente traducido fuera de la transacción). Verificar con un test unitario del slug: `Consultorio Ñandú Sur` → `consultorio-nandu-sur`, nombre `**` → slug válido, recorte a 60 con sufijo
 - [ ] 6.3 Escribir `RegistroIntegrationTest`: registro exitoso (consultorio, usuario, sillón, token y notificación `VERIFICACION_EMAIL`), email normalizado, hash BCrypt, contraseña de 9 y de 10 caracteres, campo faltante, email existente con respuesta idéntica y sin datos nuevos, slug repetido, falla a mitad del alta sin restos (listener de test de `ConsultorioRegistrado` que lanza) y el evento publicado dentro de la transacción con el contexto del consultorio. Verificar que pasa en CI
 - [ ] 6.4 Crear `POST /api/auth/verificar-email`, con auditoría `CONSULTORIO_REGISTRADO` y `EMAIL_VERIFICADO` (design D10). Verificar con `VerificacionEmailIntegrationTest`: token vigente activa el consultorio, vencido (49 h) y reutilizado con su `type`, consultorio `SUSPENDIDO` sigue suspendido, y las filas de auditoría sin email ni token
-- [ ] 6.5 Crear `AdminSeed` (design D11). Verificar con `AdminSeedIntegrationTest`: crea el `ADMIN_SAAS` verificado y sin consultorio, no lo modifica en un segundo arranque, falla con contraseña corta nombrando `APP_ADMIN_PASSWORD` sin su valor, y no hace nada sin variables
+- [ ] 6.5 Crear `POST /api/auth/verificar-email/reenviar` (`@PreAuthorize("hasRole('ODONTOLOGO')")`, contexto del consultorio desde la sesión, design D5). Verificar con `ReenvioVerificacionIntegrationTest` (spec "Reenvío del link de verificación"), obteniendo la sesión con un `POST /api/auth/login` real de un odontólogo sin verificar (no con un principal simulado), para probar el recorrido completo: con un token vencido (49 h) el reenvío encola una `VERIFICACION_EMAIL` nueva y el token nuevo activa el consultorio; 409 sin notificación si el email ya está verificado; 401 sin notificación sin sesión
+- [ ] 6.6 Crear `AdminSeed` (design D11). Verificar con `AdminSeedIntegrationTest`: crea el `ADMIN_SAAS` verificado y sin consultorio, no lo modifica en un segundo arranque, falla con contraseña corta nombrando `APP_ADMIN_PASSWORD` sin su valor, y no hace nada sin variables
 
 ## 7. Recuperación de contraseña (design D2 y D4)
 
@@ -52,7 +53,7 @@
 
 - [ ] 8.1 Correr `./gradlew build` en CI con todos los tests (C-01 a C-06) en verde y sin tests omitidos por Docker. Verificar en el run del PR
 - [ ] 8.2 Verificación manual contra `docker compose up` y `vite dev`: registro, email en Mailpit, verificación, login, `/me`, logout y recuperación desde el navegador con la cookie `Secure` en `localhost`, y la sesión sigue válida después de reiniciar el backend (spec "Sesión persistente ante reinicios"). Dejar la evidencia en el PR
-- [ ] 8.3 Escribir `knowledge-base/entrega/C-06.md` (qué se hizo, cómo se verificó, cómo usar `UsuarioSesion`, `@PreAuthorize` y `ConsultorioRegistrado` desde C-07 y C-08, decisiones de las Open Questions, las preguntas 13 a 17 que quedan para un change posterior, y correcciones a la KB: `token_cuenta` y columnas de bloqueo en KB 04). Verificar que el archivo existe y cubre esos puntos
+- [ ] 8.3 Escribir `knowledge-base/entrega/C-06.md` (qué se hizo, cómo se verificó, cómo usar `UsuarioSesion`, `@PreAuthorize` y `ConsultorioRegistrado` desde C-07 y C-08, decisiones de las Open Questions, las preguntas 14 a 17 que quedan para un change posterior, y correcciones a la KB: `token_cuenta` y columnas de bloqueo en KB 04). Verificar que el archivo existe y cubre esos puntos
 
 ## Workflow follow-up
 

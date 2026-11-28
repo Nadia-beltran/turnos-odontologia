@@ -12,8 +12,7 @@ Hoy todo el backend está cerrado (`SecurityConfig` exige autenticación y no ha
   - `V5_1__auth_cuentas.sql`: columnas de bloqueo en `usuario` y tabla `token_cuenta` (hash SHA-256 de los tokens de verificación y de recuperación). Usa una versión intermedia para quedar antes de `V6` (C-08) y no romper el orden de Flyway (ver design D3 y Open Questions).
 - **API de autenticación** (`/api/auth/**`):
   - Públicas: `POST /registro`, `POST /login`, `POST /verificar-email`, `POST /recuperar` y `POST /restablecer`.
-  - Con sesión: `GET /me` y `POST /logout`.
-  - El reenvío del link de verificación (US-002) no está en la ficha y queda como pregunta abierta 13 del design.
+  - Con sesión: `GET /me`, `POST /logout` y `POST /verificar-email/reenviar`. El reenvío no figura en la lista de endpoints de la ficha, pero lo exige US-002 ("se puede pedir uno nuevo"); el equipo decidió sumarlo a C-06.
 - **Alta transaccional** (RN-AU-01): consultorio `PENDIENTE_VERIFICACION` con slug único derivado del nombre (RN-AU-07), usuario `ODONTOLOGO` con BCrypt, `Sillón 1`, token de verificación y notificación `VERIFICACION_EMAIL` encolada en la misma transacción. Las prestaciones sugeridas y el horario por defecto dependen de tablas que crea C-08 (`V6`): C-06 publica un evento de alta dentro de la transacción para que C-08 los cree en ella (design D6, **pregunta abierta 1**).
 - **Sesión** (DD-11, SU-06): Spring Security con sesión en el servidor, Spring Session JDBC (sobrevive a reinicios), cookie `SESSION` `HttpOnly`, `Secure` y `SameSite=Lax`, vencimiento por 8 h de inactividad (RN-AU-06), cambio de id de sesión al iniciar sesión.
 - **CSRF**: `CookieCsrfTokenRepository` (cookie `XSRF-TOKEN` legible por el frontend, header `X-XSRF-TOKEN`, como ya hace `frontend/src/shared/api.ts`). Sigue activo en todas las rutas, incluidas las públicas de auth.
@@ -29,7 +28,7 @@ Hoy todo el backend está cerrado (`SecurityConfig` exige autenticación y no ha
 ## Capabilities
 
 ### New Capabilities
-- `account-registration`: alta del consultorio con su odontólogo, verificación del email con activación del consultorio y alta inicial del administrador SaaS.
+- `account-registration`: alta del consultorio con su odontólogo, verificación del email con activación del consultorio, reenvío del link y alta inicial del administrador SaaS.
 - `user-session`: inicio y cierre de sesión, usuario actual, persistencia y vencimiento de la sesión, bloqueo por intentos, CSRF, límite de tasa, roles, contexto de consultorio derivado de la sesión y actor de auditoría.
 - `password-recovery`: pedido y uso del link de recuperación de contraseña.
 
