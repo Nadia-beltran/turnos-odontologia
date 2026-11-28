@@ -1,5 +1,7 @@
 # Despliegue en producción
 
+> **Referencia histórica (DD-17, 2026-11-28)**: el proyecto funciona solo en local y no se despliega en la nube. Esta guía describe el despliegue que se había elegido en DD-16 y queda por si se retoma.
+
 Pasos reproducibles para desplegar Estudio Sonrisa en planes gratuitos. La decisión y sus límites están en [DD-16](../knowledge-base/09_decisiones_y_supuestos.md) y los criterios en [12_despliegue_y_entornos.md](../knowledge-base/12_despliegue_y_entornos.md).
 
 > Nunca escribas secretos reales en este archivo, en el repositorio, en issues ni en el handoff. Los valores viven solo en el panel de cada proveedor.

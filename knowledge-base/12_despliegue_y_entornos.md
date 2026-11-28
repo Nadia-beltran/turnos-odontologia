@@ -1,13 +1,13 @@
 # Despliegue y Entornos
 
-Restricción: **presupuesto cero**. Todo corre en planes gratuitos. La elección está en **DD-16** y los pasos en `docs/despliegue.md`.
+Restricción: **presupuesto cero**. Por **DD-17** el proyecto funciona **solo en local**: no hay entorno de producción. La fila de producción y los requisitos de abajo quedan como referencia de DD-16 (reemplazada), con los pasos en `docs/despliegue.md`, por si se retoma un despliegue.
 
 ## Entornos
 
 | Entorno | Frontend | Backend | Base de datos | Email |
 |---|---|---|---|---|
 | Local | `vite dev`, con proxy `/api` → `localhost:8080` (configurado en `vite.config.ts`) | `./gradlew bootRun` con perfil `dev` | PostgreSQL en Docker (`docker compose`) | Servidor SMTP de prueba local (por ejemplo, Mailpit en Docker): ningún email sale a Internet |
-| Producción | Netlify (`_redirects` reenvía `/api/*` con 200) | Render Free, Docker (`backend/Dockerfile`), tick cada 10 min desde cron-job.org | Neon Free (PG 17 con `btree_gist`) | Pendiente (PA-03): proveedor con API HTTP, porque Render Free bloquea el SMTP (ver 11) |
+| Producción (no se usa, DD-17) | Netlify (`_redirects` reenvía `/api/*` con 200) | Render Free, Docker (`backend/Dockerfile`), tick cada 10 min desde cron-job.org | Neon Free (PG 17 con `btree_gist`) | Pendiente (PA-03): proveedor con API HTTP, porque Render Free bloquea el SMTP (ver 11) |
 
 Un entorno de *staging* no entra en v1 por costo y cuotas. Las ramas se validan en local y en CI.
 

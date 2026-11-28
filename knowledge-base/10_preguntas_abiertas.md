@@ -24,7 +24,7 @@
 
 | Código | Prioridad | Pregunta | Bloquea | Decisor |
 |---|---|---|---|---|
-| PA-03 | **Alta** (resuelta en parte) | ~~Hosting gratuito de frontend, backend y PostgreSQL~~: resuelto por **DD-16** (Netlify, Render, Neon y cron-job.org). **Pendiente**: proveedor de email. Tiene que tener **API HTTP**, porque Render Free bloquea el SMTP saliente, y cumplir los criterios de 11. C-05 ya implementó el outbox con un enviador SMTP detrás del puerto `EnviadorEmail`: falta sumar la implementación HTTP | Envío real de emails en producción (C-05 fusionada sin proveedor) | Equipo técnico |
+| PA-03 | Baja (en pausa por DD-17) | ~~Hosting gratuito de frontend, backend y PostgreSQL~~: resuelto por DD-16 y después reemplazado por **DD-17** (solo local). En local el email sale a Mailpit. Si se retoma un despliegue, falta un proveedor de email con **API HTTP** (Render Free bloquea el SMTP) que cumpla los criterios de 11; C-05 dejó el envío detrás del puerto `EnviadorEmail` | Envío real de emails, solo si hay despliegue | Equipo técnico |
 | PA-07 | **Alta** | Revisión legal: rol de encargado del tratamiento (Ley 25.326) y contrato con el consultorio, inscripción ante la AAIP, plazo de conservación de la historia clínica (Ley 26.529) e impacto de la Ley 27.706 | Lanzamiento con datos reales | Product owner y asesoría legal |
 | PA-08 | **Alta** | ¿Hay presupuesto para un dominio propio? Sin dominio no se pueden configurar SPF, DKIM y DMARC, y los emails tienen más probabilidad de caer en spam, lo que afecta al diferencial principal | Lanzamiento | Product owner |
 | PA-01 | **Alta** | Límites del plan gratuito (turnos por mes, emails) y precio del plan pago. Deben ser coherentes con la cuota diaria de email (ver 11) | Reserva online en producción | Product owner |

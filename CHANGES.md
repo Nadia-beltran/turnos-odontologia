@@ -53,6 +53,7 @@ C-01 backend-scaffolding
 C-02 frontend-scaffolding    ← paralelo con C-01 desde el inicio
 
 C-24 lanzamiento-produccion  ← C-03, C-16, C-18, C-20, C-23   (C-21/C-22 no bloquean el lanzamiento)
+  ⚠️ Por DD-17 (solo local) C-24 supone un despliegue que no se hará: hay que redefinirla o descartarla
 ```
 
 ### Paralelismo por fase
@@ -188,7 +189,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/12_despliegue_y_entornos.md` §Requisitos del hosting
 
 ### [C-03] `despliegue-esqueleto`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado solo en local (PR #8, merge 8aec157). Sin despliegue en la nube por DD-17: el Resultado en producción no se verificó
 - **Responsable**: m1
 - **Resultado**: en producción, el frontend responde, `/api/health` llega al backend a través del reenvío, la cookie de prueba es de primera parte, la migración con `btree_gist` corre en la base gratuita y un cron externo llama a `/api/internal/tick`.
 - **Zona**: `frontend/public/_redirects`, `backend/src/main/java/ar/turnos/shared/`, `docs/despliegue.md`, `knowledge-base/09_decisiones_y_supuestos.md`
