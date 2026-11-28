@@ -59,3 +59,11 @@
 
 - Abrir el PR solo con autorización de la responsable y pedir revisión al responsable de la siguiente ficha (C-07 o C-08) y a CODEOWNERS por la zona CRITICO.
 - Al fusionar, marcar `[x]` C-06 en `CHANGES.md`, sincronizar las specs y archivar el change.
+
+## Archivado con tareas pendientes (2026-11-28)
+
+Este change se archivó con tareas sin marcar. No se marcaron como hechas:
+
+- **0.1** Decisiones del equipo sobre las Open Questions 1 a 12 de `design.md`: pendiente de revisión con el equipo.
+- **8.2** Verificación manual contra `docker compose up` y `vite dev`: pendiente.
+- **8.1** Build de CI en verde con todos los tests: sigue sin marcar en el momento del archivo (no estaba en la lista de pendientes indicada); confirmar en el run del PR.
