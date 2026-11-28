@@ -4,7 +4,7 @@
 
 Motivación y alcance en `proposal.md`; requisitos en `specs/`. Estado real de `main` (después de C-01, C-04 y C-05) que condiciona el enfoque:
 
-- `SecurityConfig` (`shared/security`): una sola cadena, `anyRequest().authenticated()`, sin form login ni Basic, CSRF por defecto (repositorio en sesión), 401 y 403 en Problem Details con `ProblemResponses`.
+- `SecurityConfig` (`shared/security`): dos cadenas: `publicSecurity` de C-03 (`@Order(1)`, solo salud, tick y cookie-probe, sin sesión ni CSRF) y `apiSecurity` (`@Order(2)`, sin matcher, `anyRequest().authenticated()`), sin form login ni Basic, CSRF por defecto (repositorio en sesión), 401 y 403 en Problem Details con `ProblemResponses`.
 - `TenantContext`: `ejecutarCon(UUID, …)` y `comoSistema(…)` como bloques con `finally`; no hay `set` público. `BaseTenantEntity` exige `consultorio_id` no nulo, filtro `tenant` auto-habilitado con `applyToLoadByKey` y guardas `@PrePersist/@PreUpdate/@PreRemove`.
 - `V2__tenancy.sql`: `consultorio` (sin columnas de reglas, que agrega `V6`), `usuario` (CHECK rol/consultorio, `email` UNIQUE, sin columnas de bloqueo) y `sillon` (`UNIQUE (consultorio_id)`). `ddl-auto: validate`.
 - `AuditoriaConfig`: bean por defecto de `ActorAuditoriaProvider` con `@ConditionalOnMissingBean`, que devuelve `SISTEMA`.
@@ -174,7 +174,7 @@ Los dos ejemplos de la consigna anterior **sí** están en la ficha: el límite 
 - [Límite de tasa en memoria: se pierde al reiniciar y no se comparte entre instancias] → v1 corre una sola instancia en plan gratuito (KB 08).
 - [IP del proxy en lugar de la del cliente: todos comparten un balde detrás del reenvío `/api`] → hasta que C-03 configure las cabeceras reenviadas, el límite debe ser holgado; se revisa en C-03.
 - [Contraseñas de más de 72 bytes: BCrypt ignora el resto] → se valida un máximo (pregunta abierta 9).
-- [Conflicto con la cadena de seguridad de C-03 si se fusiona antes o después] → quien fusione segundo integra las reglas en una sola cadena o en dos con `securityMatcher` disjuntos (pregunta abierta 10).
+- [Conflicto con la cadena de seguridad de C-03] → resuelto al fusionar `main`: dos cadenas con `securityMatcher` disjuntos, la de C-03 en `@Order(1)` y la de C-06 en `@Order(2)` sin matcher (pregunta abierta 10). Riesgo residual: una cadena futura sin matcher o con orden menor taparía a las otras.
 
 ## Cambios fuera de zona durante el apply
 
