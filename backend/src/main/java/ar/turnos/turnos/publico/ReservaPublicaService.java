@@ -33,7 +33,7 @@ import ar.turnos.turnos.TurnoService;
  * resuelto por slug: los repositorios filtran por tenant y nada acepta un consultorio del cliente (RN-MT-02).
  */
 @Service
-class ReservaPublicaService {
+public class ReservaPublicaService {
 
     static final int MAX_TURNOS_ONLINE_POR_DNI = 2;
     static final int MAX_ALTERNATIVAS = 5;
@@ -102,7 +102,7 @@ class ReservaPublicaService {
         if (!disponibilidad.calcular(c, prestacion, dia, dia).contains(inicio)) {
             throw new HorarioNoDisponibleException();
         }
-        Paciente paciente = pacienteDeLaReserva(c, dni, req);
+        Paciente paciente = resolverPaciente(c, dni, req.nombre(), req.apellido(), req.email(), req.telefono());
         // shortcut: dos reservas simultáneas del mismo DNI pueden pasar ambas este conteo (antiabuso, no integridad); si importa, contar después de tomar el lock del sillón.
         if (turnos.countActivosFuturosOnline(paciente.getId(), clock.instant()) >= MAX_TURNOS_ONLINE_POR_DNI) {
             throw ReservaRechazadaException.limiteDeTurnos();
@@ -112,17 +112,23 @@ class ReservaPublicaService {
                 t.getFin().atZone(zona).toOffsetDateTime(), prestacion.getNombre());
     }
 
-    /** RN-RE-04: el DNI existente se reusa si el apellido coincide (y se actualiza el contacto); si no, se crea. */
-    private Paciente pacienteDeLaReserva(Consultorio c, String dni, ReservaRequest req) {
+    /**
+     * RN-RE-04: el DNI existente se reusa si el apellido coincide (y se actualiza el contacto); si no, se crea. Lo usan la
+     * reserva online y la inscripción en lista de espera (C-17). Debe correr dentro de una transacción y del tenant del consultorio.
+     *
+     * @param dni ya normalizado
+     * @throws ReservaRechazadaException si el DNI existe con otro apellido
+     */
+    public Paciente resolverPaciente(Consultorio c, String dni, String nombre, String apellido, String email, String telefono) {
         Optional<Paciente> existente = pacientes.buscarPorDni(dni);
         if (existente.isEmpty()) {
-            return pacientes.alta(dni, req.nombre().strip(), req.apellido().strip(), req.email().strip(), req.telefono().strip(), null);
+            return pacientes.alta(dni, nombre.strip(), apellido.strip(), email.strip(), telefono.strip(), null);
         }
         Paciente p = existente.get();
-        if (!ReglasReserva.apellidoIgual(p.getApellido(), req.apellido())) {
+        if (!ReglasReserva.apellidoIgual(p.getApellido(), apellido)) {
             throw ReservaRechazadaException.apellidoNoCoincide(contacto(c));
         }
-        return pacientes.actualizarContacto(p.getId(), p.getNombre(), p.getApellido(), req.email().strip(), req.telefono().strip(),
+        return pacientes.actualizarContacto(p.getId(), p.getNombre(), p.getApellido(), email.strip(), telefono.strip(),
                 p.getFechaNacimiento());
     }
 

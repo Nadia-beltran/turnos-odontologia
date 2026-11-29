@@ -1,0 +1,11 @@
+Hola [(${nombre})], se liberó un turno que te puede servir.
+
+[(${prestacion})]
+[(${fecha})] a las [(${hora})]
+[# th:if="${direccion != null}"][(${direccion})]
+[/]
+El primero que lo acepta se queda con el turno: [(${link})]
+
+Para salir de la lista de espera: [(${linkBaja})]
+
+[(${consultorio})] vía [(${marca})] · herramienta de turnos
