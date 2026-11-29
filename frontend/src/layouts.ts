@@ -1,4 +1,4 @@
-// Layouts base (design D9): esqueletos sin mockup, por decisión de la usuaria solo en C-02.
+// Layout público (design D9 de C-02). El panel arma su propio shell (design D4 de C-07).
 import logoUrl from '../../design-system/assets/logo.svg?url';
 import { el } from './shared/dom';
 import type { Layout } from './router';
@@ -25,6 +25,3 @@ function main(modificador: string, content: Node): HTMLElement {
 export const layoutPublico: Layout = (content) =>
   el('div', { attrs: { class: 'app' } }, header('publico'), main('publico', content));
 
-/** Panel del consultorio: contenido ancho. */
-export const layoutPanel: Layout = (content) =>
-  el('div', { attrs: { class: 'app' } }, header('panel'), main('panel', content));

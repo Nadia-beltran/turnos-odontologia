@@ -1,33 +1,19 @@
-// Arranque: design system (sin copiarlo, design D2), estilos base y router.
+// Arranque: design system (sin copiarlo, design D2), estilos y router.
 import '../../design-system/tokens.css';
 import '../../design-system/brand.js';
 import './styles/base.css';
+import './styles/components.css';
 
-import { layoutPanel, layoutPublico } from './layouts';
-import { paginaNoEncontrada, startRouter, type Route } from './router';
-import { el } from './shared/dom';
+import { rutas } from './rutas';
+import { layoutPublico } from './layouts';
+import { navegar, paginaNoEncontrada, startRouter } from './router';
+import { alSesionVencida } from './shared/api';
 
-// Rutas de muestra: C-07 y C-16 las reemplazan por las pantallas reales.
-const rutas: Route[] = [
-  {
-    path: '/',
-    layout: layoutPublico,
-    render: () =>
-      el(
-        'section',
-        {},
-        el('h1', { text: window.BRAND.name }),
-        el('p', { text: window.BRAND.tagline }),
-        el('a', { attrs: { href: '/panel' }, text: 'Ir al panel del consultorio' }),
-      ),
-  },
-  {
-    path: '/panel',
-    layout: layoutPanel,
-    render: () =>
-      el('section', {}, el('h1', { text: 'Panel del consultorio' }), el('a', { attrs: { href: '/' }, text: 'Volver al inicio' })),
-  },
-];
+// Sesión vencida durante el uso: al login, conservando la ruta (spec panel-shell).
+alSesionVencida(() => {
+  const volver = encodeURIComponent(location.pathname + location.search);
+  navegar(`/login?volver=${volver}&vencida=1`);
+});
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Falta el elemento #app en index.html');

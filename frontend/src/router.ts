@@ -47,8 +47,13 @@ export function resolver(
   return null;
 }
 
+export interface NavegarOpciones {
+  /** Reemplaza la entrada actual del historial en lugar de agregar una (redirecciones). */
+  reemplazar?: boolean;
+}
+
 export interface Router {
-  navigate: (to: string) => void;
+  navigate: (to: string, opciones?: NavegarOpciones) => void;
   render: () => void;
   stop: () => void;
 }
@@ -59,8 +64,9 @@ export function startRouter(root: Element, rutas: readonly Route[], noEncontrada
     mount(root, hit.route.layout(hit.route.render(hit.params)));
   };
 
-  const navigate = (to: string): void => {
-    history.pushState(null, '', to);
+  const navigate = (to: string, opciones: NavegarOpciones = {}): void => {
+    if (opciones.reemplazar) history.replaceState(null, '', to);
+    else history.pushState(null, '', to);
     render();
     // Foco al contenido nuevo para lectores de pantalla.
     root.querySelector<HTMLElement>('main')?.focus();
@@ -81,14 +87,24 @@ export function startRouter(root: Element, rutas: readonly Route[], noEncontrada
   window.addEventListener('popstate', render);
   render();
 
-  return {
+  const router: Router = {
     navigate,
     render,
     stop: () => {
       document.removeEventListener('click', onClick);
       window.removeEventListener('popstate', render);
+      if (activo === router) activo = null;
     },
   };
+  activo = router;
+  return router;
+}
+
+let activo: Router | null = null;
+
+/** Navegación para las páginas (design D1 de C-07). Sin router arrancado no hace nada. */
+export function navegar(to: string, opciones: NavegarOpciones = {}): void {
+  activo?.navigate(to, opciones);
 }
 
 export const paginaNoEncontrada = (layout: Layout): Route => ({

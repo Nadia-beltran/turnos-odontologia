@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrá tu consultorio · {brand} (mockup C-07)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+
+<p class="mock-note">Mockup C-07 · <strong>/registro</strong> · tres estados apilados. Revisión del design system: 1.</p>
+
+<section class="mock-state" aria-label="Estado: inicial">
+  <span class="mock-state__label">1 · Inicial</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Registrá tu consultorio</h1>
+      <p class="muted">Plan gratuito, sin tarjeta. Tus pacientes van a poder reservar online apenas verifiques tu email.</p>
+      <form novalidate>
+        <div class="field">
+          <label for="r1-cons">Nombre del consultorio</label>
+          <input class="input" id="r1-cons" name="nombreConsultorio" autocomplete="organization" maxlength="120">
+          <span class="hint">Así lo van a ver tus pacientes. Lo podés cambiar después.</span>
+        </div>
+        <div class="field">
+          <label for="r1-nom">Tu nombre</label>
+          <input class="input" id="r1-nom" name="nombre" autocomplete="name" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="r1-email">Email</label>
+          <input class="input" id="r1-email" name="email" type="email" autocomplete="email" inputmode="email">
+        </div>
+        <div class="field">
+          <label for="r1-pass">Contraseña</label>
+          <input class="input" id="r1-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r1-pass-hint">
+          <span class="hint" id="r1-pass-hint">Al menos 10 caracteres.</span>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Crear mi cuenta</button>
+      </form>
+      <div class="auth-card__links">
+        <span class="muted">¿Ya tenés cuenta? <a href="login.html">Ingresá</a></span>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: errores por campo">
+  <span class="mock-state__label">2 · Errores por campo (cliente o 400 del servidor; foco en el primero)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Registrá tu consultorio</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="r2-cons">Nombre del consultorio</label>
+          <input class="input" id="r2-cons" value="Estudio Pérez">
+        </div>
+        <div class="field">
+          <label for="r2-nom">Tu nombre</label>
+          <input class="input" id="r2-nom" value="Ana Pérez">
+        </div>
+        <div class="field">
+          <label for="r2-email">Email</label>
+          <input class="input" id="r2-email" type="email" value="ana@estudioperez" aria-invalid="true" aria-describedby="r2-email-err">
+          <span class="error" id="r2-email-err">Ingresá un email válido.</span>
+        </div>
+        <div class="field">
+          <label for="r2-pass">Contraseña</label>
+          <input class="input" id="r2-pass" type="password" aria-invalid="true" aria-describedby="r2-pass-err">
+          <span class="error" id="r2-pass-err">Usá al menos 10 caracteres.</span>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Crear mi cuenta</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: registro aceptado">
+  <span class="mock-state__label">3 · Aceptado (mismo mensaje aunque el email ya exista)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="status">
+        <div class="auth-status__icon auth-status__icon--mail" aria-hidden="true">✉</div>
+        <h1>Revisá tu email</h1>
+        <p class="muted">Si el email es correcto, te enviamos un link para verificar tu cuenta. Vence en 48 horas.</p>
+        <a class="btn btn--primary btn--block" href="login.html">Ir a ingresar</a>
+        <p class="small muted">¿No llegó? Revisá la carpeta de spam. Desde el panel podés pedir un link nuevo.</p>
+      </div>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>
