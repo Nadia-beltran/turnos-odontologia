@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
 
 /**
  * Consultorio (el tenant). No lleva filtro de tenant ni {@code consultorio_id}: es la raíz (C-04 D2, C-06 D1).
- * Mapea las columnas de V2; las de reglas de reserva las suma C-08 con V6.
+ * Mapea las columnas de V2; las de reglas de reserva las suma V6 (C-08).
  */
 @Entity
 @Table(name = "consultorio")
@@ -51,6 +51,15 @@ public class Consultorio {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private EstadoConsultorio estado;
+
+    @Column(name = "anticipacion_minima_reserva_min", nullable = false)
+    private int anticipacionMinimaReservaMin = 60;
+
+    @Column(name = "horizonte_reserva_dias", nullable = false)
+    private int horizonteReservaDias = 60;
+
+    @Column(name = "horas_recordatorio", nullable = false)
+    private int horasRecordatorio = 48;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -92,6 +101,40 @@ public class Consultorio {
 
     public String getEmailContacto() {
         return emailContacto;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public int getAnticipacionMinimaReservaMin() {
+        return anticipacionMinimaReservaMin;
+    }
+
+    public int getHorizonteReservaDias() {
+        return horizonteReservaDias;
+    }
+
+    public int getHorasRecordatorio() {
+        return horasRecordatorio;
+    }
+
+    public void actualizarDatos(String nombre, String slug, String emailContacto, String telefono, String direccion) {
+        this.nombre = nombre;
+        this.slug = slug;
+        this.emailContacto = emailContacto;
+        this.telefono = telefono;
+        this.direccion = direccion;
+    }
+
+    public void actualizarReglas(int anticipacionMinimaReservaMin, int horizonteReservaDias, int horasRecordatorio) {
+        this.anticipacionMinimaReservaMin = anticipacionMinimaReservaMin;
+        this.horizonteReservaDias = horizonteReservaDias;
+        this.horasRecordatorio = horasRecordatorio;
     }
 
     public String getZonaHoraria() {

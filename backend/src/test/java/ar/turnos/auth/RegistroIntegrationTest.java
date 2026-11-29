@@ -17,6 +17,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -39,6 +41,7 @@ class RegistroIntegrationTest extends AbstractAuthIntegrationTest {
         Object listenerRegistro() {
             return new Object() {
                 @EventListener
+                @Order(Ordered.LOWEST_PRECEDENCE) // después del seed de C-08: así la falla ocurre con la configuración ya creada
                 void alRegistrar(ConsultorioRegistrado e) {
                     VISTO.set(e.consultorioId() + "|" + TenantContext.actual().orElse(null) + "|"
                             + TransactionSynchronizationManager.isActualTransactionActive());
@@ -80,6 +83,13 @@ class RegistroIntegrationTest extends AbstractAuthIntegrationTest {
                 .containsEntry("consultorio_id", consultorio);
         assertThat(jdbc.queryForList("select nombre from sillon where consultorio_id = ?", String.class, consultorio))
                 .containsExactly("Sillón 1");
+        assertThat(jdbc.queryForList("select nombre || ':' || duracion_min from prestacion where consultorio_id = ? and activa and reservable_online order by nombre",
+                String.class, consultorio))
+                .containsExactly("Arreglo/obturación:45", "Consulta:30", "Control:20", "Extracción:60", "Limpieza:45");
+        assertThat(jdbc.queryForList("select dia_semana || ' ' || hora_inicio || '-' || hora_fin from horario_atencion where consultorio_id = ? order by dia_semana",
+                String.class, consultorio))
+                .containsExactly("1 09:00:00-18:00:00", "2 09:00:00-18:00:00", "3 09:00:00-18:00:00",
+                        "4 09:00:00-18:00:00", "5 09:00:00-18:00:00");
         assertThat(contar("select count(*) from token_cuenta where consultorio_id = ? and tipo = 'VERIFICACION_EMAIL'", consultorio))
                 .isEqualTo(1);
         assertThat(jdbc.queryForMap("select tipo, estado, consultorio_id from notificacion where destinatario = ?", email))
@@ -181,6 +191,10 @@ class RegistroIntegrationTest extends AbstractAuthIntegrationTest {
         assertThat(contar("select count(*) from token_cuenta t join usuario u on u.id = t.usuario_id where u.email = ?", email))
                 .isZero();
         assertThat(contar("select count(*) from sillon s join consultorio c on c.id = s.consultorio_id where c.email_contacto = ?", email))
+                .isZero();
+        assertThat(contar("select count(*) from prestacion p join consultorio c on c.id = p.consultorio_id where c.email_contacto = ?", email))
+                .isZero();
+        assertThat(contar("select count(*) from horario_atencion h join consultorio c on c.id = h.consultorio_id where c.email_contacto = ?", email))
                 .isZero();
     }
 }
