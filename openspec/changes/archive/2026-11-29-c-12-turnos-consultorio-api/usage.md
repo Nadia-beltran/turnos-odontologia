@@ -16,4 +16,4 @@ Fuente: contador de costo de la sesión de Claude Code (app de escritorio) infor
 - Es un total en USD, sin desglose de tokens por categoría (entrada, salida, lectura y escritura de caché). El validador `usage.py` de active-delivery exige tokens y tarifas, así que no se puede validar con este formato.
 - El validador tampoco se puede correr en esta máquina: falta Python 3.8 o superior.
 - La duración del cliente (38 min 23 s) y el intervalo del agente (36 min 47 s) difieren porque el intervalo no cubre la etapa de propuesta.
-- PR: https://github.com/Nadia-beltran/turnos-odontologia/pull/20, abierto. SHA de merge pendiente.
+- PR: https://github.com/Nadia-beltran/turnos-odontologia/pull/20, fusionado el 2026-11-29T13:55:53Z con merge `46489ea25fba38e8df24a685eb644bb58ddbc8f1` (ancestro de `origin/main`).
