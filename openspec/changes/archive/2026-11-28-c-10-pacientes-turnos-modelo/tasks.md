@@ -45,10 +45,17 @@
 
 ## 7. Integración y entrega
 
-- [x] 7.1 Correr `./gradlew build` en `backend/` con todos los tests (C-01 a C-10) en verde y sin tests omitidos por Docker. Verificar en el run del PR
+- [ ] 7.1 Correr `./gradlew build` en `backend/` con todos los tests (C-01 a C-10) en verde y sin tests omitidos por Docker. Verificar en el run del PR
 - [x] 7.2 Escribir `knowledge-base/entrega/C-10.md`: qué se hizo, cómo se verificó, cómo usar `PacienteService`, `TurnoService`, `TokenService` y `TurnoLiberado` desde C-11, C-12, C-14, C-15, C-17 y C-19, decisiones de las Open Questions, el puerto `TurnosAfectadosPorBloqueo` ya implementado (formato del paciente para C-09), y correcciones a la KB 04 (`consultorio_id` en `token_gestion`, `version` en `paciente`, CHECKs nuevos). Verificar que el archivo existe y cubre esos puntos
 
 ## Workflow follow-up
 
 - Abrir el PR solo con autorización de la responsable (m2) y pedir revisión a los responsables de C-11 y C-19 y a CODEOWNERS (governance CRITICO).
 - Al fusionar, marcar `[x]` C-10 en `CHANGES.md` y archivar el change.
+
+## Notas de archivo (2026-11-28)
+
+Archivado con 2 tareas pendientes, no marcadas como hechas:
+
+- **0.1** Decisiones del equipo sobre las Open Questions 2 a 12 de `design.md`: sin registrar. Siguen vigentes los valores por defecto de `design.md`.
+- **7.1** `./gradlew build` con C-01 a C-10 en verde: falta verificarlo en el CI del PR. La casilla estaba marcada `[x]` y se desmarcó al archivar.
