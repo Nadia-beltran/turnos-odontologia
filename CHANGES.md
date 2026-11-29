@@ -301,7 +301,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 ## FASE 3 — Configuración del consultorio
 
 ### [C-08] `configuracion-consultorio-api`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #16, merge ec6fa8b)
 - **Responsable**: m5
 - **Resultado**: el odontólogo configura datos, slug, horarios, prestaciones, bloqueos y reglas de reserva y recordatorio, con validaciones y auditoría.
 - **Zona**: `backend/src/main/java/ar/turnos/consultorio/`, `backend/src/main/resources/db/migration/`
@@ -344,7 +344,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 > C-10 y C-11 son la columna vertebral: casi todo lo que sigue depende de ellos.
 
 ### [C-10] `pacientes-turnos-modelo`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #17, merge 3483755)
 - **Responsable**: m2
 - **Resultado**: la restricción de exclusión impide dos turnos activos superpuestos en el mismo sillón y permite sobreturnos. La máquina de estados rechaza las transiciones inválidas. Probado con Testcontainers, incluyendo inserts concurrentes.
 - **Zona**: `backend/src/main/java/ar/turnos/turnos/`, `backend/src/main/java/ar/turnos/pacientes/`, `backend/src/main/resources/db/migration/`
@@ -365,7 +365,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/08_arquitectura_propuesta.md` §Patrones aplicados, §Calidad y tests
 
 ### [C-11] `disponibilidad`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR pendiente)
 - **Responsable**: m5
 - **Resultado**: `DisponibilidadService` devuelve los horarios correctos para cualquier combinación de franjas, bloqueos, turnos, anticipación, horizonte y zona horaria, cubierto por tests unitarios de borde.
 - **Zona**: `backend/src/main/java/ar/turnos/agenda/`
