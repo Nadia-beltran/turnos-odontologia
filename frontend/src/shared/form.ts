@@ -5,10 +5,12 @@ import { el } from './dom';
 export interface CampoOpciones {
   name: string;
   label: string;
-  type?: 'text' | 'email' | 'password';
+  type?: 'text' | 'email' | 'password' | 'tel' | 'number' | 'datetime-local';
   autocomplete?: string;
   hint?: string;
   maxlength?: number;
+  /** Atributos extra del input (min, max, step, inputmode…). */
+  attrs?: Record<string, string>;
 }
 
 export interface Campo {
@@ -25,6 +27,7 @@ export function campo(o: CampoOpciones): Campo {
   if (o.autocomplete) attrs['autocomplete'] = o.autocomplete;
   if (o.type === 'email') attrs['inputmode'] = 'email';
   if (o.maxlength) attrs['maxlength'] = String(o.maxlength);
+  Object.assign(attrs, o.attrs);
   const input = el('input', { attrs });
   const hint = o.hint ? el('span', { attrs: { class: 'hint', id: `${id}-hint` }, text: o.hint }) : null;
   const error = el('span', { attrs: { class: 'error', id: `${id}-err` } });

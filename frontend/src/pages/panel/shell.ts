@@ -6,6 +6,7 @@ import { alerta, mensajeDe, ocupar } from '../../shared/form';
 import { consultarSesion, type Rol, type UsuarioActual } from '../../shared/sesion';
 import { navegar, type Route } from '../../router';
 import { paginaAuth, sinLayout } from '../auth/comun';
+import { pantallaConfiguracion } from './configuracion';
 
 type Forma = readonly [tag: 'path' | 'rect' | 'circle', attrs: Record<string, string>];
 
@@ -49,6 +50,7 @@ export const SECCIONES: Seccion[] = [
       ['circle', { cx: '10', cy: '12', r: '2' }],
       ['circle', { cx: '18', cy: '18', r: '2' }],
     ],
+    render: pantallaConfiguracion,
   },
 ];
 

@@ -100,7 +100,7 @@ p { margin: 0 0 var(--space-3); }
 .shell__user-text span { font-size: var(--text-xs); color: var(--text-secondary); }
 .shell__clinic { padding: var(--space-2) var(--space-3) var(--space-3); font-size: var(--text-sm); color: var(--text-secondary); }
 .shell__clinic strong { display: block; color: var(--text-primary); font-size: var(--text-base); }
-.shell__main { padding: var(--space-5) var(--space-4); width: 100%; max-width: var(--content-max); }
+.shell__main { padding: var(--space-5) var(--space-4); width: 100%; max-width: var(--content-max); min-width: 0; } /* sin min-width, una tira con scroll ensancha la columna (C-09) */
 .shell__main > .alert { margin-bottom: var(--space-5); }
 
 @media (min-width: 1024px) {
@@ -125,4 +125,140 @@ p { margin: 0 0 var(--space-3); }
   .spinner { animation-duration: 2.4s; }
   .btn { transition: none; }
 }
+
+
+/* ── Configuración del consultorio (C-09, design D9): de los mockups aprobados (mockups/mockup.css) ── */
+/* ── Pestañas (role=tablist) ── */
+.tabs {
+  display: flex; gap: var(--space-1); margin: 0 0 var(--space-5); padding: 0; border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button {
+  flex: none; min-height: var(--control-height); padding: 0 var(--space-4); border: 0; background: none; font: inherit;
+  font-weight: var(--weight-medium); color: var(--text-secondary); cursor: pointer; border-bottom: 3px solid transparent;
+  margin-bottom: -1px; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+.tabs button:hover { color: var(--text-primary); }
+.tabs button[aria-selected="true"] { color: var(--color-primary-700); border-bottom-color: var(--color-primary-600); font-weight: var(--weight-semibold); }
+
+/* ── Bloques de la pestaña ── */
+.panel-tab { display: grid; gap: var(--space-5); max-width: calc(var(--content-max) * 0.8); min-width: 0; }
+.panel-tab[hidden] { display: none; }
+.panel-tab > :empty { display: none; } /* zonas de aviso o formulario vacías no suman gap */
+.loading--panel { min-height: calc(var(--space-16) * 2.5); }
+.card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-4); }
+.card__head h2 { margin: 0; }
+.card__head p { margin: 0; flex-basis: 100%; }
+.form-grid { display: grid; gap: var(--space-4); align-items: start; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
+.form-actions .status { font-size: var(--text-sm); color: var(--color-success-700); font-weight: var(--weight-medium); }
+@media (min-width: 720px) {
+  .form-grid--2 { grid-template-columns: 1fr 1fr; }
+  .form-grid--2 .field--wide { grid-column: 1 / -1; }
+  .form-grid--3 { grid-template-columns: repeat(3, 1fr); }
+}
+.select { appearance: auto; }
+.check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); font-weight: var(--weight-medium); }
+.check input { width: 20px; height: 20px; accent-color: var(--color-primary-600); }
+
+/* Input con prefijo (slug) */
+.input-group { display: flex; align-items: stretch; }
+.input-group__prefix {
+  display: flex; align-items: center; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md); background: var(--surface-muted); color: var(--text-secondary);
+  font-size: var(--text-sm); white-space: nowrap;
+}
+.input-group .input { border-radius: 0 var(--radius-md) var(--radius-md) 0; min-width: 0; }
+
+/* ── Link público ── */
+.link-publico { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.link-publico .input { flex: 1 1 240px; font-family: var(--font-mono); font-size: var(--text-sm); background: var(--surface-muted); }
+.link-publico .btn { flex: none; }
+.link-publico__estado { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--color-success-700); font-weight: var(--weight-medium); min-height: 1.5em; }
+
+/* ── Horario semanal ── */
+.semana { list-style: none; margin: 0; padding: 0; }
+.dia { display: grid; gap: var(--space-2); padding: var(--space-4) 0; border-bottom: 1px solid var(--border-subtle); }
+.dia:first-child { padding-top: 0; }
+.dia__nombre { font-weight: var(--weight-semibold); }
+.dia__franjas { display: grid; gap: var(--space-2); justify-items: start; }
+.dia__cerrado { color: var(--text-secondary); }
+.franja { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.franja .input { width: 8.5rem; font-variant-numeric: tabular-nums; }
+.franja__sep { color: var(--text-secondary); font-size: var(--text-sm); }
+.franja .error { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-danger-700); }
+.franja-texto { font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) {
+  .dia { grid-template-columns: 9rem 1fr; align-items: start; }
+  .dia__nombre { min-height: var(--control-height); display: flex; align-items: center; }
+  .dia__cerrado, .franja-texto { min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-3); }
+}
+
+/* Botón de ícono (quitar franja) */
+.icon-btn {
+  display: inline-grid; place-items: center; width: var(--control-height); height: var(--control-height); border: 0; border-radius: var(--radius-md);
+  background: none; color: var(--text-secondary); cursor: pointer;
+}
+.icon-btn:hover { background: var(--color-danger-100); color: var(--color-danger-700); }
+.icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+/* Botón de acción destructiva */
+.btn--danger { background: var(--color-danger-600); color: var(--text-on-primary); }
+.btn--danger:hover { background: var(--color-danger-700); }
+.btn--ghost-danger { background: transparent; color: var(--color-danger-700); }
+.btn--ghost-danger:hover { background: var(--color-danger-100); }
+
+/* ── Tabla (de design-system/components.html) que pasa a tarjetas en el celular ── */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface-card); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.table th, .table td { text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+.table th { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); font-weight: var(--weight-semibold); background: var(--surface-muted); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table__acciones { text-align: right; white-space: nowrap; }
+.table__acciones .btn + .btn { margin-left: var(--space-1); }
+.table tr.is-inactiva td:first-child { color: var(--text-secondary); }
+@media (max-width: 719px) {
+  .table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table--cards, .table--cards tbody, .table--cards tr, .table--cards td { display: block; }
+  .table--cards tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+  .table--cards tbody tr:last-child { border-bottom: 0; }
+  .table--cards td { padding: var(--space-1) 0; border: 0; }
+  .table--cards td[data-label]::before { content: attr(data-label) ": "; color: var(--text-secondary); }
+  .table--cards td:first-child { font-weight: var(--weight-semibold); font-size: var(--text-base); }
+  .table--cards .table__acciones { text-align: left; padding-top: var(--space-2); }
+}
+
+/* ── Chips neutros (estado de prestación, tipo de bloqueo) ── */
+.chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.chip--si { background: var(--color-primary-50); color: var(--color-primary-800); }
+.chip--no { background: var(--surface-muted); color: var(--text-secondary); }
+.chip--inactiva { background: var(--surface-muted); color: var(--text-secondary); border: 1px dashed var(--border-strong); }
+.chip--feriado { background: var(--color-accent-100); color: var(--color-accent-700); }
+.chip--vacaciones { background: var(--color-info-100); color: var(--color-info-700); }
+.chip--otro { background: var(--surface-muted); color: var(--color-neutral-800); }
+
+/* ── Lista de turnos afectados dentro de un aviso ── */
+.afectados { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.afectados li { font-variant-numeric: tabular-nums; }
+
+/* ── Solo lectura (RECEPCION, design D8) ── */
+.datos-lectura { display: grid; gap: var(--space-4); margin: 0; }
+.datos-lectura div { display: grid; gap: 2px; }
+.datos-lectura dt { font-size: var(--text-sm); color: var(--text-secondary); }
+.datos-lectura dd { margin: 0; font-weight: var(--weight-medium); }
+@media (min-width: 720px) { .datos-lectura { grid-template-columns: 1fr 1fr; } }
+
+/* ── Diálogo de confirmación (<dialog>, design D6) ── */
+.dialog {
+  width: min(28rem, calc(100vw - 2 * var(--space-4))); padding: var(--space-6); border: 0; border-radius: var(--radius-lg);
+  background: var(--surface-card); color: var(--text-primary); box-shadow: var(--shadow-lg);
+}
+.dialog::backdrop { background: rgb(33 30 27 / 0.45); }
+.dialog h2 { margin-bottom: var(--space-2); }
+.dialog__acciones { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+.dialog[open] { animation: dialog-in var(--duration-base) var(--ease-out); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 
