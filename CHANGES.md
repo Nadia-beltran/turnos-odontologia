@@ -322,7 +322,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/02_descripcion_general.md` §API REST
 
 ### [C-09] `configuracion-consultorio-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #31, merge eab51cc)
 - **Responsable**: m1 (reasignada desde m3, 2026-11-29)
 - **Resultado**: las pantallas de configuración permiten editar todo lo de C-08 y copiar el link público. Coinciden con el mockup aprobado.
 - **Zona**: `frontend/src/pages/panel/configuracion/`
