@@ -384,7 +384,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 
 ### [C-12] `turnos-consultorio-api`
 - **Estado**: `[ ]` pendiente
-- **Responsable**: m2
+- **Responsable**: m1
 - **Resultado**: el consultorio carga, cancela, reprograma y registra asistencia de turnos, y busca y edita pacientes. Cada cancelación o reprogramación publica `TurnoLiberado` después del commit y encola el email.
 - **Zona**: `backend/src/main/java/ar/turnos/turnos/`, `backend/src/main/java/ar/turnos/pacientes/`
 - **Scope**:

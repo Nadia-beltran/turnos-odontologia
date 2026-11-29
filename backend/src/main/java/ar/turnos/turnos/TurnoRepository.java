@@ -2,6 +2,7 @@ package ar.turnos.turnos;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -31,4 +32,28 @@ public interface TurnoRepository extends JpaRepository<Turno, UUID> {
             order by t.inicio
             """)
     List<TurnoAfectado> afectadosEntre(@Param("inicio") Instant inicio, @Param("fin") Instant fin);
+
+    String VISTA = """
+            select new ar.turnos.turnos.TurnoVista(t.id, t.inicio, t.fin, t.estado, t.esSobreturno, t.origen,
+                   p.id, p.nombre, p.apellido, pr.id, pr.nombre)
+            from Turno t, ar.turnos.pacientes.Paciente p, ar.turnos.consultorio.Prestacion pr
+            where p.id = t.pacienteId and pr.id = t.prestacionId
+            """;
+
+    /** Agenda (C-12): turnos activos cuyo inicio cae en [desde, hasta), por inicio. */
+    @Query(VISTA + """
+              and t.estado not in (ar.turnos.turnos.TurnoEstado.CANCELADO, ar.turnos.turnos.TurnoEstado.REPROGRAMADO)
+              and t.inicio >= :desde and t.inicio < :hasta
+            order by t.inicio
+            """)
+    List<TurnoVista> agenda(@Param("desde") Instant desde, @Param("hasta") Instant hasta);
+
+    @Query(VISTA + " and t.id = :id")
+    Optional<TurnoVista> vista(@Param("id") UUID id);
+
+    /** Todos los turnos del paciente, del más reciente al más antiguo. */
+    @Query(VISTA + " and t.pacienteId = :pacienteId order by t.inicio desc")
+    List<TurnoVista> delPaciente(@Param("pacienteId") UUID pacienteId);
+
+    long countByPacienteIdAndEstado(UUID pacienteId, TurnoEstado estado);
 }

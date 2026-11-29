@@ -1,0 +1,9 @@
+Hola [(${nombre})], tu turno quedó reservado.
+
+[(${prestacion})]
+[(${fecha})] a las [(${hora})]
+[# th:if="${direccion != null}"][(${direccion})]
+[/]
+Para confirmarlo, cancelarlo o cambiarlo: [(${link})]
+
+[(${consultorio})] vía [(${marca})] · herramienta de turnos

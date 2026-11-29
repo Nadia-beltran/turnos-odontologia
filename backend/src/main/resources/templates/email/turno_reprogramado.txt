@@ -1,0 +1,9 @@
+Hola [(${nombre})], tu turno cambió de horario.
+
+[(${prestacion})]
+[(${fecha})] a las [(${hora})]
+[# th:if="${direccion != null}"][(${direccion})]
+[/]
+Este es tu nuevo link para gestionarlo (el anterior ya no sirve): [(${link})]
+
+[(${consultorio})] vía [(${marca})] · herramienta de turnos

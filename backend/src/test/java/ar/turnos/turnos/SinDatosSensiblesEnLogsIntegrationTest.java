@@ -31,7 +31,7 @@ class SinDatosSensiblesEnLogsIntegrationTest extends AbstractTurnosTest {
         Paciente p = TenantContext.ejecutarCon(a.consultorio(), () -> pacientes.alta(dni, "Paciente", "Ficticio", email, telefono, null));
         Turno t = TenantContext.ejecutarCon(a.consultorio(),
                 () -> turnos.crear(p.getId(), a.consulta(), z("10:00"), OrigenTurno.ONLINE, false));
-        String tokenViejo = TenantContext.ejecutarCon(a.consultorio(), () -> tokens.emitir(t.getId()));
+        String tokenViejo = tokenNuevo(a, t.getId());
         Reprogramacion r = TenantContext.ejecutarCon(a.consultorio(),
                 () -> turnos.reprogramar(t.getId(), Instant.parse("2026-12-02T15:00:00Z")));
 
