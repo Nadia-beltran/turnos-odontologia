@@ -365,7 +365,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/08_arquitectura_propuesta.md` §Patrones aplicados, §Calidad y tests
 
 ### [C-11] `disponibilidad`
-- **Estado**: `[x]` completado (PR pendiente)
+- **Estado**: `[x]` completado (PR #18, merge b2f40e0)
 - **Responsable**: m5
 - **Resultado**: `DisponibilidadService` devuelve los horarios correctos para cualquier combinación de franjas, bloqueos, turnos, anticipación, horizonte y zona horaria, cubierto por tests unitarios de borde.
 - **Zona**: `backend/src/main/java/ar/turnos/agenda/`
