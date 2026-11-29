@@ -3,6 +3,7 @@ package ar.turnos.notificaciones;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
@@ -41,6 +42,16 @@ public class NotificacionService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Notificacion encolar(TipoNotificacion tipo, String destinatario, Map<String, Object> payload,
             Instant programadaPara) {
+        return encolarDeOferta(tipo, destinatario, payload, programadaPara, null);
+    }
+
+    /**
+     * Igual, vinculando el email con el envío de oferta que lo originó (C-17). Con otro nombre a propósito: {@code encolar}
+     * nunca recibe un {@code UUID}, para que un consultorio no entre por parámetro (RN-MT-02).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Notificacion encolarDeOferta(TipoNotificacion tipo, String destinatario, Map<String, Object> payload,
+            Instant programadaPara, UUID ofertaEnvioId) {
         if (tipo == null) {
             throw new IllegalArgumentException("El tipo de notificación es obligatorio");
         }
@@ -54,7 +65,7 @@ public class NotificacionService {
             throw new IllegalArgumentException("El tipo " + tipo + " no tiene plantillas HTML y de texto plano");
         }
         Notificacion n = new Notificacion(tipo, destinatario, serializar(payload),
-                programadaPara != null ? programadaPara : clock.instant());
+                programadaPara != null ? programadaPara : clock.instant(), ofertaEnvioId);
         return repo.save(n);
     }
 

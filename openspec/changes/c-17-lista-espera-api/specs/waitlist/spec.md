@@ -17,6 +17,19 @@ El sistema SHALL permitir que un paciente sin cuenta se inscriba en la lista de 
 - **WHEN** (CUANDO) llegan a la vez dos inscripciones válidas del mismo DNI en el mismo consultorio
 - **THEN** (ENTONCES) exactamente una responde 201 y la otra 409 `/problems/inscripcion-activa`
 
+### Requirement: Límite de tasa en la inscripción pública
+La inscripción pública SHALL tener un límite de pedidos por IP, con capacidad y ventana configurables en `application.yml` (`app.public.limite-tasa.inscripciones`, por defecto 10 por hora, RN-SG-05), con un cupo propio que no comparte con las reservas ni con las consultas. El pedido que supera el cupo MUST responder 429 antes de procesarse, sin crear inscripción, paciente ni email. Se reutiliza el limitador de C-06 sin cambiar su comportamiento.
+
+#### Scenario: Pedido que supera el cupo
+- **GIVEN** (DADO) un cupo de 2 inscripciones por IP en la ventana
+- **WHEN** (CUANDO) la misma IP envía una tercera inscripción
+- **THEN** (ENTONCES) la API responde 429, no se crea ninguna inscripción ni se encola email, y otra IP sigue pudiendo inscribirse
+
+#### Scenario: Cupo separado de reservas y consultas
+- **GIVEN** (DADO) una IP que agotó el cupo de inscripciones
+- **WHEN** (CUANDO) esa IP reserva online o consulta una oferta
+- **THEN** (ENTONCES) esos pedidos no se ven afectados por el cupo de inscripciones
+
 ### Requirement: Rango y prestación válidos en la inscripción
 El rango MUST cumplir `fechaDesde <= fechaHasta`, `fechaDesde` no anterior a hoy y `fechaHasta` no posterior a hoy más `horizonte_reserva_dias`, en la zona horaria del consultorio (RN-LE-01). La prestación, si viene, MUST estar activa y ser reservable online en ese consultorio.
 

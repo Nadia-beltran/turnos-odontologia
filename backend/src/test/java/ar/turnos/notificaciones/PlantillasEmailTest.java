@@ -69,6 +69,35 @@ class PlantillasEmailTest {
         }
     }
 
+    /** C-17: oferta e inscripción de lista de espera muestran sus datos y el link de baja, sin DNI. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = TipoNotificacion.class, names = { "OFERTA_HUECO", "INSCRIPCION_ESPERA" })
+    void plantillasDeListaDeEsperaMuestranDatosYLinkDeBaja(TipoNotificacion tipo) {
+        Map<String, Object> payload = Map.of("nombre", "Ana", "prestacion", "Consulta", "fecha", "martes 1 de diciembre",
+                "hora", "10:00", "fechaDesde", "2 de diciembre", "fechaHasta", "20 de diciembre", "direccion", "Calle Ficticia 123",
+                "link", "https://app.example.test/o/abc", "linkBaja", "https://app.example.test/lista-espera/baja/xyz");
+
+        ContenidoEmail c = plantillas.render(tipo, payload, "Consultorio Prueba");
+
+        for (String salida : new String[] { c.html(), c.texto() }) {
+            assertThat(salida).contains("Ana", "Consulta", "https://app.example.test/lista-espera/baja/xyz", "Consultorio Prueba")
+                    .doesNotContain("30111222");
+        }
+        if (tipo == TipoNotificacion.OFERTA_HUECO) {
+            for (String salida : new String[] { c.html(), c.texto() }) {
+                assertThat(salida).contains("martes 1 de diciembre", "10:00", "Calle Ficticia 123", "https://app.example.test/o/abc");
+            }
+        }
+    }
+
+    @Test
+    void inscripcionSinPrestacionNoMuestraLaFraseDePrestacion() {
+        ContenidoEmail c = plantillas.render(TipoNotificacion.INSCRIPCION_ESPERA, Map.of("nombre", "Ana", "fechaDesde", "2 de diciembre",
+                "fechaHasta", "20 de diciembre", "linkBaja", "https://app.example.test/lista-espera/baja/xyz"), "Consultorio Prueba");
+
+        assertThat(c.texto()).contains("20 de diciembre, te lo ofrecemos").doesNotContain(" para ");
+    }
+
     @Test
     void tipoSinPlantillaFalla() {
         assertThatThrownBy(() -> plantillas.render(TipoNotificacion.OFERTA_TOMADA, Map.of(), null))

@@ -5,7 +5,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 
 /** Rechazo de negocio de la reserva pública, con el status, el {@code type} del problema y sus propiedades extra. */
-class ReservaRechazadaException extends RuntimeException {
+public class ReservaRechazadaException extends RuntimeException {
 
     private final HttpStatus status;
     private final String tipo;
@@ -18,15 +18,15 @@ class ReservaRechazadaException extends RuntimeException {
         this.propiedades = propiedades;
     }
 
-    HttpStatus status() {
+    public HttpStatus status() {
         return status;
     }
 
-    String tipo() {
+    public String tipo() {
         return tipo;
     }
 
-    Map<String, Object> propiedades() {
+    public Map<String, Object> propiedades() {
         return propiedades;
     }
 

@@ -76,10 +76,10 @@ Con dos aceptaciones simultáneas, el lock del sillón serializa los inserts: la
 `ListaEsperaController`: `GET /api/lista-espera` → `{inscripciones: [{id, pacienteId, nombre, apellido, prestacion, fechaDesde, fechaHasta, creadaAt}], ofertas: [{id, inicio, fin, prestacion, estado, envios, turnoAsignadoId}]}`; `DELETE /api/lista-espera/{id}` → 204/404/409. Roles `ODONTOLOGO` y `RECEPCION` (KB 03: R D). Las ofertas `ABIERTA` del listado le sirven a C-18 para marcar `evento--oferta` en la agenda sin otro endpoint. Las ofertas se listan desde el inicio del día local de hoy (P7).
 
 ### D10. Errores
-`ListaEsperaExceptionHandler` (`@RestControllerAdvice` del paquete) con `ProblemDetail`: `/problems/inscripcion-activa` (409), `/problems/oferta-tomada` (409), `/problems/oferta-expirada` (410), 404 `about:blank` para token o id inexistente. 400 de validación y 422 de RN-RE-04 reusan los handlers existentes (`ApiExceptionHandler`, `ReservaPublicaExceptionHandler`).
+`ListaEsperaExceptionHandler` (`@RestControllerAdvice` del paquete) con `ProblemDetail`: `/problems/inscripcion-activa` (409), `/problems/oferta-tomada` (409), `/problems/oferta-expirada` (410), 404 `about:blank` para token o id inexistente. 400 de validación de campos reusa `ApiExceptionHandler`; el 422 de RN-RE-04 (`ReservaRechazadaException`, hecha pública) y el 400 por DNI inválido los mapea este mismo handler, porque `ReservaPublicaExceptionHandler` solo atiende a su controller.
 
 ### D11. Límite de tasa
-C-17 no suma filtros ni toca `SecurityConfig`. `GET /api/public/ofertas/*` queda cubierto por el límite de consultas que C-14 ya aplica a `GET /api/public/**`. Las inscripciones, `aceptar` y `baja` quedan sin límite propio (P9).
+**P9 resuelta (equipo, 2026-11-29):** la inscripción pública lleva límite de tasa por IP (RN-SG-05, KB 03) reutilizando el `LimiteTasaFilter` de C-06, sin modificarlo. `SecurityConfig.publicSecurity` suma una instancia con matcher `POST /api/public/c/*/lista-espera` y su propio cupo `app.public.limite-tasa.inscripciones` (10 por hora, configurable en `application.yml`; cupo separado del de reservas, P12). `GET /api/public/ofertas/*` sigue cubierto por el límite de consultas de C-14. `aceptar` y `baja` quedan sin límite propio: se aceptan solo con token de 128 bits.
 
 ### D12. Emails
 Plantillas `oferta_hueco.{html,txt}` e `inscripcion_espera.{html,txt}` con `_layout.html`, sin datos clínicos ni DNI. El `PlantillasEmailTest` parametrizado de C-12 suma los dos tipos.
@@ -106,10 +106,10 @@ Cada una tiene un valor por defecto que se implementa si nadie responde antes.
 | P6 | Ruta de frontend de la baja: no está en KB 03. | `/lista-espera/baja/{token}`; C-18 la confirma. | KB 03 |
 | P7 | ¿Qué ofertas muestra el panel? | Las de inicio desde hoy (zona del consultorio), todas los estados. | US-053 |
 | P8 | ¿El procesador del outbox debe descartar una `OFERTA_HUECO` cuya oferta ya no está `ABIERTA`? KB 11 lo pide, pero toca C-05. | Fuera de C-17; se deja `oferta_envio_id` en la notificación para hacerlo después. | KB 11 |
-| P9 | ¿Las inscripciones públicas necesitan límite de tasa por IP (RN-SG-05: 10/h)? ¿Y `aceptar` y `baja`? | Ninguno propio en C-17; solo el límite de `GET /api/public/**` que ya existe. | Sacado de specs (RN-SG-05 y KB 03, no la ficha) |
+| P9 | ¿Las inscripciones públicas necesitan límite de tasa por IP (RN-SG-05: 10/h)? ¿Y `aceptar` y `baja`? | **Resuelta (2026-11-29):** sí, solo la inscripción, con el limitador de C-06 y cupo propio configurable (D11). `aceptar` y `baja` no. | RN-SG-05, KB 03 |
 | P10 | ¿Reintentar la creación de ofertas si el listener falla? | No en v1; se loguea. | — |
 | P11 | IN-01: token por destinatario vs. uno por turno. | Uno por destinatario (SU-04, como modela la KB). | IN-01 |
-| P12 | Si se agrega el límite de P9: ¿cupo compartido con las reservas o uno por endpoint? | Sin efecto mientras P9 siga en "ninguno". | RN-SG-05 |
+| P12 | Si se agrega el límite de P9: ¿cupo compartido con las reservas o uno por endpoint? | Cupo propio de inscripciones (`app.public.limite-tasa.inscripciones`), por IP. | RN-SG-05 |
 | P13 | ¿Aceptar dos veces con el mismo token debe devolver 200 con el mismo turno (idempotencia, RN-EX-01)? | No: la segunda aceptación ve la oferta `TOMADA` y responde 409 `oferta-tomada`. | Sacado de specs (RN-EX-01, no la ficha) |
 | P14 | ¿El GET de la oferta debe informar `EXPIRADA` una oferta `ABIERTA` ya vencida, antes de que corra el tick? | No: muestra el estado guardado; aceptar igual responde 410. | Sacado de specs (sin fuente en la KB) |
 
@@ -124,7 +124,7 @@ Criterio: se queda solo lo que hace falta para cumplir la ficha o un compromiso 
 | `notificacion.oferta_envio_id` (D2) | Se queda | Compromiso del handoff de C-05: C-17 suma la columna con `ALTER TABLE` |
 | Plantillas `oferta_hueco` e `inscripcion_espera` (D12) | Se queda | Sin ellas `NotificacionService` rechaza los emails que la ficha exige (envíos de oferta, link de baja de RN-LE-08) |
 | RN-RE-04 en la inscripción y método público de `ReservaPublicaService` (D3) | Se queda | La inscripción necesita resolver el paciente por DNI (RN-LE-01); aprobado el 2026-11-29 |
-| Límite de tasa de inscripciones | Sale → P9 | RN-SG-05 y KB 03 lo piden, pero ni la ficha ni C-14 lo comprometen para C-17 |
+| Límite de tasa de inscripciones | Se queda (P9 resuelta, 2026-11-29) | Decisión del equipo: RN-SG-05 y KB 03 |
 | Aceptación idempotente con el mismo token | Sale → P13 | RN-EX-01 no está entre las reglas de la ficha |
 | Estado efectivo `EXPIRADA` en el GET antes del tick | Sale → P14 | Sin fuente; el 410 al aceptar ya cubre "410 si expiró" |
 | Estado del consultorio en la inscripción | Sale → P5 | Solo por coherencia con C-14 |
@@ -134,4 +134,8 @@ Criterio: se queda solo lo que hace falta para cumplir la ficha o un compromiso 
 | Archivo | Change dueño | Cambio | Estado |
 |---|---|---|---|
 | `turnos/publico/ReservaPublicaService.java` | C-14 | `pacienteDeLaReserva` privado pasa a `resolverPaciente` público, sin cambio de comportamiento (D3) | Aprobado el 2026-11-29 |
+| `turnos/publico/ReservaPublicaService.java` (clase) | C-14 | La clase pasa de package-private a `public`, para que `listaespera` llame a `resolverPaciente`. Solo visibilidad | Aprobado el 2026-11-29 |
+| `turnos/publico/ReservaRechazadaException.java` | C-14 | La clase y sus accesores `status()`, `tipo()` y `propiedades()` pasan a `public`, porque `ReservaPublicaExceptionHandler` solo atiende a `ReservaPublicaController` y `ListaEsperaExceptionHandler` mapea el 422 de RN-RE-04. Solo visibilidad | Aprobado el 2026-11-29 |
+| `src/test/resources/templates/email/inscripcion_espera.{html,txt}` | C-05 | Se borra el fixture de test: era una plantilla provisoria que tapaba a la real `main/resources/templates/email/inscripcion_espera.*` (D12) | Aprobado el 2026-11-29 |
 | `notificaciones/Notificacion.java` | C-05 | Permite vincular `ofertaEnvioId` (D2) | Compromiso del handoff de C-05 |
+| `shared/security/SecurityConfig.java`, `application.yml` | C-06 / C-14 | Una instancia más de `LimiteTasaFilter` y el cupo `inscripciones` (D11) | Aprobado el 2026-11-29 (P9) |
