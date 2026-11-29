@@ -138,7 +138,8 @@ consultorio 1───* auditoria *───0..1 usuario
 - `prestacion_id` FK NULL (NULL = cualquier prestación reservable)
 - `fecha_desde` date NOT NULL; `fecha_hasta` date NOT NULL
 - `estado` enum(`ACTIVA`, `ASIGNADA`, `CANCELADA`, `VENCIDA`) NOT NULL
-- `token_baja_hash` char(64): para darse de baja desde el email
+- `token_baja_hash` char(64) NOT NULL UNIQUE: para darse de baja desde el email (solo el hash)
+- `created_at`, `updated_at` timestamptz NOT NULL
 - UNIQUE parcial (`consultorio_id`, `paciente_id`) WHERE `estado = 'ACTIVA'`: una inscripción activa por paciente y consultorio
 
 ### oferta_hueco
@@ -148,12 +149,13 @@ consultorio 1───* auditoria *───0..1 usuario
 - `estado` enum(`ABIERTA`, `TOMADA`, `EXPIRADA`, `ANULADA`) NOT NULL
 - `turno_asignado_id` FK turno NULL
 - `expira_at` timestamptz NOT NULL (RN-LE-05)
+- `created_at`, `updated_at` timestamptz NOT NULL
 - `version` int NOT NULL: la aceptación concurrente se resuelve con bloqueo optimista y con la restricción de exclusión de `turno` (RN-LE-03)
 
 ### oferta_envio
-- `id` UUID PK; `oferta_id` FK; `inscripcion_id` FK
+- `id` UUID PK; `consultorio_id` FK (las entidades de negocio lo llevan siempre, RN-MT-01); `oferta_id` FK; `inscripcion_id` FK; UNIQUE (`oferta_id`, `inscripcion_id`)
 - `token_hash` char(64) NOT NULL UNIQUE: token único por oferta y destinatario (SU-04)
-- `enviado_at` timestamptz; `aceptado_at` timestamptz NULL
+- `enviado_at` timestamptz NOT NULL; `aceptado_at` timestamptz NULL; `created_at` timestamptz NOT NULL
 
 ### odontograma_registro (append-only)
 - `id` UUID PK; `consultorio_id` FK; `paciente_id` FK
@@ -172,7 +174,7 @@ consultorio 1───* auditoria *───0..1 usuario
 - `rectifica_id` FK evolucion_clinica NULL: una corrección referencia la evolución anterior, sin borrarla
 
 ### notificacion (outbox)
-- `id` UUID PK; `consultorio_id` FK; `turno_id` FK NULL; `oferta_envio_id` FK NULL
+- `id` UUID PK; `consultorio_id` FK; `turno_id` FK NULL; `oferta_envio_id` FK NULL (columna sumada en V8 por C-17; permite descartar un `OFERTA_HUECO` cuya oferta ya no está abierta)
 - `tipo` enum(`VERIFICACION_EMAIL`, `RESERVA_CONFIRMADA`, `RECORDATORIO`, `TURNO_CANCELADO`, `TURNO_REPROGRAMADO`, `OFERTA_HUECO`, `OFERTA_TOMADA`, `INSCRIPCION_ESPERA`)
 - `destinatario` varchar(254) NOT NULL; `payload` jsonb NOT NULL
 - `estado` enum(`PENDIENTE`, `ENVIADA`, `FALLIDA`) NOT NULL; `intentos` smallint NOT NULL DEFAULT 0
