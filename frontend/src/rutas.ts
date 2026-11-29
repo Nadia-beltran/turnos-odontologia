@@ -8,6 +8,7 @@ import { paginaVerificarEmail } from './pages/auth/verificar-email';
 import { paginaRecuperar } from './pages/auth/recuperar';
 import { sinLayout } from './pages/auth/comun';
 import { rutasPanel } from './pages/panel/shell';
+import { rutasAdmin } from './pages/admin/admin';
 
 /** Landing mínima hasta que se defina la definitiva (design, Migration Plan). */
 function landing(): Node {
@@ -32,4 +33,5 @@ export const rutas: Route[] = [
   { path: '/verificar-email', layout: sinLayout, render: paginaVerificarEmail },
   { path: '/recuperar', layout: sinLayout, render: paginaRecuperar },
   ...rutasPanel,
+  ...rutasAdmin,
 ];

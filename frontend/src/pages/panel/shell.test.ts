@@ -103,12 +103,21 @@ describe('navegación por rol y datos', () => {
     expect(texto(root)).toContain('Disponible pronto');
   });
 
-  it('ADMIN_SAAS ve el aviso de cuenta sin consultorio, sin navegación', async () => {
-    servidor({ 'GET /api/auth/me': usuario({ rol: 'ADMIN_SAAS', consultorio: null }) });
-    const root = abrir('/panel/agenda');
-    await vi.waitFor(() => expect(texto(root)).toContain('Esta cuenta no administra un consultorio'));
+  it('ADMIN_SAAS en /panel termina en /admin sin navegación del consultorio', async () => {
+    const llamadas = servidor({ 'GET /api/auth/me': usuario({ rol: 'ADMIN_SAAS', consultorio: null }) });
+    const largo = history.length;
+    const root = abrir('/panel');
+    await vi.waitFor(() => expect(location.pathname).toBe('/admin'));
     expect(root.querySelector('.nav-list')).toBeNull();
-    expect(root.querySelector('button')?.textContent).toBe('Cerrar sesión');
+    expect(history.length).toBe(largo);
+    expect(llamadas.filter((l) => l.url.startsWith('/api/') && l.url !== '/api/auth/me' && !l.url.startsWith('/api/admin/'))).toEqual([]);
+  });
+
+  it('ADMIN_SAAS en una sección del consultorio termina en /admin sin pedir APIs del consultorio', async () => {
+    const llamadas = servidor({ 'GET /api/auth/me': usuario({ rol: 'ADMIN_SAAS', consultorio: null }) });
+    abrir('/panel/agenda');
+    await vi.waitFor(() => expect(location.pathname).toBe('/admin'));
+    expect(llamadas.filter((l) => l.url.startsWith('/api/') && l.url !== '/api/auth/me' && !l.url.startsWith('/api/admin/'))).toEqual([]);
   });
 });
 
