@@ -57,6 +57,17 @@ app:
     limite-tasa:                # valor provisional (pregunta abierta 4 de C-06): holgado hasta fijarlo con el equipo
       capacidad: 30
       ventana: PT1M
+  public:
+    limite-tasa:                # RN-SG-05: por IP en /api/public/**
+      reservas:
+        capacidad: 10
+        ventana: PT1H
+      consultas:
+        capacidad: 60
+        ventana: PT1M
+  plan:
+    gratuito:
+      reservas-online-mes: 100  # RN-PL-01; valor provisional hasta resolver PA-01
 
 ---
 # Desarrollo local: PostgreSQL y Mailpit de docker-compose.yml

@@ -17,7 +17,7 @@ import ar.turnos.pacientes.PacienteNoEncontradoException;
 
 /** Errores de turnos y pacientes en Problem Details (design D5). Va antes del handler global. */
 @RestControllerAdvice(basePackages = { "ar.turnos.turnos", "ar.turnos.pacientes" })
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 1) // el handler de la reserva publica (publico) va antes para DniInvalidoException
 class TurnosExceptionHandler {
 
     static final URI HORARIO_OCUPADO = URI.create("/problems/horario-ocupado");

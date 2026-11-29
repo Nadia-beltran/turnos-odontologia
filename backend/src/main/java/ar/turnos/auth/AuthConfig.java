@@ -9,7 +9,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
+import ar.turnos.shared.ratelimit.LimiteTasaFilter;
 import ar.turnos.shared.security.SecurityConfig.SecurityExtension;
 
 @Configuration(proxyBeanMethods = false)
@@ -25,7 +27,7 @@ class AuthConfig {
     SecurityExtension filtrosDeAuth(@Value("${app.auth.limite-tasa.capacidad}") long capacidad,
             @Value("${app.auth.limite-tasa.ventana}") Duration ventana) {
         return http -> http
-                .addFilterBefore(new LimiteTasaAuthFilter(capacidad, ventana), CsrfFilter.class)
+                .addFilterBefore(new LimiteTasaFilter(PathPatternRequestMatcher.withDefaults().matcher("/api/auth/**"), capacidad, ventana), CsrfFilter.class)
                 .addFilterAfter(new TenantSesionFilter(), AuthorizationFilter.class);
     }
 }

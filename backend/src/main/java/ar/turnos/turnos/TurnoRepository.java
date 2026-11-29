@@ -55,5 +55,18 @@ public interface TurnoRepository extends JpaRepository<Turno, UUID> {
     @Query(VISTA + " and t.pacienteId = :pacienteId order by t.inicio desc")
     List<TurnoVista> delPaciente(@Param("pacienteId") UUID pacienteId);
 
+    /** Reservas online creadas desde {@code desde}, de cualquier estado (RN-PL-01). */
+    @Query("select count(t) from Turno t where t.origen = ar.turnos.turnos.OrigenTurno.ONLINE and t.createdAt >= :desde")
+    long countOnlineCreadosDesde(@Param("desde") Instant desde);
+
+    /** Turnos online futuros, RESERVADO o CONFIRMADO, del paciente (RN-RE-03). */
+    @Query("""
+            select count(t) from Turno t
+            where t.pacienteId = :pacienteId and t.origen = ar.turnos.turnos.OrigenTurno.ONLINE
+              and t.estado in (ar.turnos.turnos.TurnoEstado.RESERVADO, ar.turnos.turnos.TurnoEstado.CONFIRMADO)
+              and t.inicio > :ahora
+            """)
+    long countActivosFuturosOnline(@Param("pacienteId") UUID pacienteId, @Param("ahora") Instant ahora);
+
     long countByPacienteIdAndEstado(UUID pacienteId, TurnoEstado estado);
 }

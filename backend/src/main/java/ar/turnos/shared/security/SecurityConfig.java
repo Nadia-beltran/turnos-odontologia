@@ -1,9 +1,11 @@
 package ar.turnos.shared.security;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -18,14 +20,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.DeferredCsrfToken;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import ar.turnos.shared.ratelimit.LimiteTasaFilter;
 import ar.turnos.shared.web.ProblemResponses;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -41,9 +46,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Únicas rutas públicas sin sesión (C-03, design D3). Cualquier otra ruta sigue cerrada. */
+    /** Únicas rutas públicas sin sesión (C-03 D3; C-14 suma la API pública por slug). Cualquier otra ruta sigue cerrada. */
     static final String[] RUTAS_PUBLICAS_SIN_SESION = {
-            "/api/health", "/api/internal/tick", "/api/internal/cookie-probe" };
+            "/api/health", "/api/internal/tick", "/api/internal/cookie-probe", "/api/public/**" };
 
     /**
      * Cadena de las rutas sin sesión: no crea ni lee sesión, no usa CSRF (no hay cookies de
@@ -52,9 +57,19 @@ public class SecurityConfig {
      */
     @Bean
     @Order(1)
-    SecurityFilterChain publicSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain publicSecurity(HttpSecurity http,
+            @Value("${app.public.limite-tasa.reservas.capacidad}") long capacidadReservas,
+            @Value("${app.public.limite-tasa.reservas.ventana}") Duration ventanaReservas,
+            @Value("${app.public.limite-tasa.consultas.capacidad}") long capacidadConsultas,
+            @Value("${app.public.limite-tasa.consultas.ventana}") Duration ventanaConsultas) throws Exception {
+        PathPatternRequestMatcher.Builder rutas = PathPatternRequestMatcher.withDefaults();
         http
                 .securityMatcher(RUTAS_PUBLICAS_SIN_SESION)
+                // C-14 D8 / RN-SG-05: reservas y consultas públicas con cupos separados por IP
+                .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.POST, "/api/public/c/*/reservas"),
+                        capacidadReservas, ventanaReservas), AuthorizationFilter.class)
+                .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.GET, "/api/public/**"),
+                        capacidadConsultas, ventanaConsultas), AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)

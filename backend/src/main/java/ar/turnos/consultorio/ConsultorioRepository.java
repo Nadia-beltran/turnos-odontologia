@@ -13,6 +13,8 @@ public interface ConsultorioRepository extends JpaRepository<Consultorio, UUID> 
 
     boolean existsBySlug(String slug);
 
+    Optional<Consultorio> findBySlug(String slug);
+
     boolean existsBySlugAndIdNot(String slug, UUID id);
 
     /** Bloquea la fila del consultorio hasta el fin de la transacción (serializa reemplazos del horario). */
