@@ -21,7 +21,6 @@ npm run build          # tsc --noEmit (tipos estrictos) + vite build → dist/
 - `src/layouts.ts`: los layouts `layoutPublico` (primero el celular) y `layoutPanel`.
 - `src/shared/api.ts`: `api()` y `ApiError` (cookie de sesión, `X-XSRF-TOKEN` y Problem Details).
 - `src/shared/dom.ts`: `el()` y `mount()`. El texto siempre se asigna con `textContent`.
-- `public/_redirects`: `/api/*` va al backend y `/*` a `index.html`. La URL del backend la define C-03.
 
 ## Pendiente: cookie `XSRF-TOKEN`
 

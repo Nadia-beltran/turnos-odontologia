@@ -48,7 +48,6 @@ turnos-odontologia/
 │   ├── package.json
 │   ├── vite.config.ts
 │   ├── index.html
-│   ├── public/_redirects            # (Netlify) o equivalente: /api/* → backend; /* → index.html
 │   └── src/
 │       ├── main.ts                  # arranque y router
 │       ├── router.ts                # router con History API
