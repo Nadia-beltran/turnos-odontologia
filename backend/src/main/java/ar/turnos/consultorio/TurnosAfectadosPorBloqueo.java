@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Puerto que completa C-10 (design D6): turnos activos del consultorio del contexto que se superponen con el rango.
- * Quien implemente el puerto en {@code ar.turnos.turnos} debe borrar {@link SinTurnosAfectados}.
+ * Lo implementa {@code ar.turnos.turnos.TurnosAfectadosPorBloqueoJpa} (C-10).
  */
 public interface TurnosAfectadosPorBloqueo {
 
