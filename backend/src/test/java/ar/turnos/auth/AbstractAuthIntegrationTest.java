@@ -23,7 +23,7 @@ import jakarta.servlet.http.Cookie;
  */
 @AutoConfigureMockMvc
 @TestPropertySource(properties = "app.auth.limite-tasa.capacidad=100000")
-abstract class AbstractAuthIntegrationTest extends AbstractIntegrationTest {
+public abstract class AbstractAuthIntegrationTest extends AbstractIntegrationTest {
 
     static final String CLAVE = "clave-ficticia-123";
 
