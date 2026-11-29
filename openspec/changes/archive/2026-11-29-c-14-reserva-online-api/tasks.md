@@ -28,7 +28,7 @@
 ## 5. Integración y cierre
 
 - [x] 5.1 Extender `SinDatosSensiblesEnLogsIntegrationTest` (o equivalente) con una reserva pública: los logs no contienen DNI, email ni teléfono. Verificar en verde (CI)
-- [ ] 5.2 `./gradlew build` en verde en el CI del PR; en local `./gradlew test` en verde (integración omitida, anotado en el PR)
+- [x] 5.2 `./gradlew build` en verde en el CI del PR; en local `./gradlew test` en verde (integración omitida, anotado en el PR)
 - [x] 5.3 Handoff `knowledge-base/entrega/C-14.md`: endpoints y contratos (409 con `alternativas`, 422, `aceptaReservas`) para C-16; propiedades nuevas; que el `RECORDATORIO` queda diferido a C-15 por decisión del usuario; decisiones de la revisión. Verificar que el archivo existe y cubre esos puntos
 
 ## Workflow follow-up

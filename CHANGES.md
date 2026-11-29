@@ -429,7 +429,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 > C-14 y C-15 van en paralelo tras C-12.
 
 ### [C-14] `reserva-online-api`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #22, merge 3c7e00a)
 - **Responsable**: m5
 - **Resultado**: un paciente sin cuenta reserva por slug. Se respetan las reglas de DNI y apellido, el límite de 2 turnos, el límite del plan y el límite de tasa. Una carrera por el mismo horario devuelve 409 con alternativas.
 - **Zona**: `backend/src/main/java/ar/turnos/turnos/publico/`, `backend/src/main/java/ar/turnos/shared/ratelimit/`
