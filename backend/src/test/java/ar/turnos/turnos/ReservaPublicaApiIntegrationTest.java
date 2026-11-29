@@ -63,10 +63,11 @@ class ReservaPublicaApiIntegrationTest extends AbstractAgendaApiTest {
 
     private void turnoOnline(Pub p, UUID paciente, String inicioUtc, String estado) {
         Instant inicio = Instant.parse(inicioUtc);
-        jdbc.update("insert into turno (id, consultorio_id, sillon_id, paciente_id, prestacion_id, inicio, fin, estado, origen) "
-                + "values (?, ?, (select id from sillon where consultorio_id = ?), ?, ?, ?, ?, ?, 'ONLINE')",
+        // created_at = AHORA: el límite del plan cuenta por mes del reloj de prueba, no por el now() real de la base
+        jdbc.update("insert into turno (id, consultorio_id, sillon_id, paciente_id, prestacion_id, inicio, fin, estado, origen, created_at) "
+                + "values (?, ?, (select id from sillon where consultorio_id = ?), ?, ?, ?, ?, ?, 'ONLINE', ?)",
                 UUID.randomUUID(), p.id(), p.id(), paciente, p.consulta(), java.sql.Timestamp.from(inicio),
-                java.sql.Timestamp.from(inicio.plusSeconds(1800)), estado);
+                java.sql.Timestamp.from(inicio.plusSeconds(1800)), estado, java.sql.Timestamp.from(AHORA));
     }
 
     private void prestacion(UUID id, UUID consultorio, String nombre, boolean reservable, boolean activa) {
@@ -123,11 +124,11 @@ class ReservaPublicaApiIntegrationTest extends AbstractAgendaApiTest {
     void prestacionesSoloActivasYReservables() throws Exception {
         Pub p = activa();
         prestacion(UUID.randomUUID(), p.id(), "Cirugia", false, true);
-        prestacion(UUID.randomUUID(), p.id(), "Limpieza", true, false);
+        prestacion(UUID.randomUUID(), p.id(), "Blanqueamiento", true, false);
         leer("/api/public/c/" + p.slug() + "/prestaciones").andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.nombre == 'Consulta')]").exists())
                 .andExpect(jsonPath("$[?(@.nombre == 'Cirugia')]").doesNotExist())
-                .andExpect(jsonPath("$[?(@.nombre == 'Limpieza')]").doesNotExist());
+                .andExpect(jsonPath("$[?(@.nombre == 'Blanqueamiento')]").doesNotExist());
     }
 
     @Test
@@ -229,7 +230,9 @@ class ReservaPublicaApiIntegrationTest extends AbstractAgendaApiTest {
         Pub p = activa();
         reservar(p, "2026-12-02T03:00:00-03:00", "30111222", "Ficticio", "x@example.com").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.type").value("/problems/horario-ocupado"))
-                .andExpect(jsonPath("$.alternativas", hasSize(3)));
+                // 3 inicios del 02/12 + 3 del 09/12 (también miércoles, dentro de los 7 días), tope 5
+                .andExpect(jsonPath("$.alternativas", hasSize(5)))
+                .andExpect(jsonPath("$.alternativas[0]").value(NUEVE));
         reservar(p, NUEVE, "30111222", "Ficticio", "x@example.com").andExpect(status().isCreated());
         reservar(p, NUEVE, "30111225", "Otro", "z@example.com").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.alternativas", not(hasItem(NUEVE))))
