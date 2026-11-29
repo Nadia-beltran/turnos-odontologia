@@ -152,4 +152,25 @@ public class Consultorio {
     public void activar() {
         this.estado = EstadoConsultorio.ACTIVO;
     }
+
+    public void cambiarPlan(PlanConsultorio plan) {
+        this.plan = plan;
+    }
+
+    /** Solo un consultorio {@code ACTIVO} se suspende (C-23 D2). */
+    public void suspender() {
+        transicionar(EstadoConsultorio.ACTIVO, EstadoConsultorio.SUSPENDIDO);
+    }
+
+    /** Solo un consultorio {@code SUSPENDIDO} se reactiva; activar uno sin verificar saltearía RN-AU-02. */
+    public void reactivar() {
+        transicionar(EstadoConsultorio.SUSPENDIDO, EstadoConsultorio.ACTIVO);
+    }
+
+    private void transicionar(EstadoConsultorio desde, EstadoConsultorio hasta) {
+        if (estado != desde) {
+            throw new TransicionConsultorioInvalidaException(estado, hasta);
+        }
+        this.estado = hasta;
+    }
 }

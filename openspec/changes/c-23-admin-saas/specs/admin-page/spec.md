@@ -24,7 +24,7 @@ Da al `ADMIN_SAAS` una página interna `/admin` para ver las métricas de la pla
 - **THEN** (ENTONCES) termina en `/login?volver=/admin`
 
 ### Requirement: Métricas en la página
-La página SHALL mostrar los consultorios por estado, los turnos del mes actual, los emails enviados y fallidos del mes actual, y la cuota de hoy como "enviados de cuota" con su porcentaje, más una tabla con los 6 meses. Desde el 80 % de la cuota MUST mostrar un aviso, y desde el 100 % un aviso de cuota agotada.
+La página SHALL mostrar los consultorios por estado, los turnos del mes actual, los emails enviados y fallidos del mes actual, y la cuota de hoy como "enviados de cuota" con su porcentaje, más una tabla con los 6 meses. Desde el 80 % de la cuota MUST mostrar un aviso, y desde el 100 % un aviso de cuota agotada. Los avisos indican la hora en que se reinicia la cuota (00:00 UTC) en hora de Buenos Aires, y si ocurre hoy o mañana según el calendario de Buenos Aires.
 
 #### Scenario: Cuota por debajo del umbral
 - **GIVEN** (DADO) métricas con 120 enviados hoy de una cuota de 300
@@ -34,12 +34,17 @@ La página SHALL mostrar los consultorios por estado, los turnos del mes actual,
 #### Scenario: Cuota al 80 %
 - **GIVEN** (DADO) métricas con 250 enviados hoy de 300
 - **WHEN** (CUANDO) se muestra la página
-- **THEN** (ENTONCES) aparece un aviso de que solo salen los emails prioritarios
+- **THEN** (ENTONCES) aparece un aviso de que hasta las 21:00 (hora de Buenos Aires) solo salen los emails prioritarios
 
-#### Scenario: Cuota agotada
-- **GIVEN** (DADO) métricas con 300 enviados hoy de 300 y 12 pendientes vencidos
+#### Scenario: Cuota agotada de día
+- **GIVEN** (DADO) métricas con 300 enviados hoy de 300 y 12 pendientes vencidos, y que son las 12:00 en Buenos Aires
 - **WHEN** (CUANDO) se muestra la página
-- **THEN** (ENTONCES) aparece un aviso de cuota agotada con los 12 pendientes que salen al día siguiente
+- **THEN** (ENTONCES) aparece un aviso de cuota agotada con los 12 pendientes que salen hoy desde las 21:00 (hora de Buenos Aires, el reinicio de la cuota a las 00:00 UTC)
+
+#### Scenario: Cuota agotada de noche
+- **GIVEN** (DADO) métricas con la cuota agotada, y que son las 22:00 en Buenos Aires
+- **WHEN** (CUANDO) se muestra la página
+- **THEN** (ENTONCES) el aviso dice que los pendientes salen mañana desde las 21:00
 
 ### Requirement: Tabla de consultorios
 La página SHALL listar cada consultorio con nombre, slug, email de contacto, plan, estado (como etiqueta) y fecha de alta en formato local, y MUST mostrar un estado vacío si no hay consultorios.
@@ -83,6 +88,19 @@ Una fila `ACTIVO` SHALL ofrecer "Suspender" y una `SUSPENDIDO` "Reactivar"; una 
 - **GIVEN** (DADO) la API responde 409 al reactivar
 - **WHEN** (CUANDO) el `ADMIN_SAAS` toca "Reactivar"
 - **THEN** (ENTONCES) la fila no cambia y se muestra el mensaje del error
+
+### Requirement: Horas en la zona horaria de Buenos Aires
+La página SHALL mostrar toda fecha y hora en la zona `America/Argentina/Buenos_Aires` y MUST NOT mostrar horas en UTC.
+
+#### Scenario: Hora de reinicio de la cuota
+- **GIVEN** (DADO) métricas con la cuota agotada
+- **WHEN** (CUANDO) se muestra el aviso
+- **THEN** (ENTONCES) dice "desde las 21:00" (hora de Buenos Aires) y no muestra ninguna hora en UTC
+
+#### Scenario: Fecha de alta cerca de la medianoche UTC
+- **GIVEN** (DADO) un consultorio con `creadoEn` `2026-11-27T01:30:00Z`
+- **WHEN** (CUANDO) se muestra la tabla
+- **THEN** (ENTONCES) la fecha de alta es `26/11/2026`
 
 ### Requirement: Error de carga
 Si la API de administración falla al cargar, la página SHALL mostrar un aviso de error con "Probar de nuevo", sin cerrar la sesión. Un 401 MUST llevar a `/login?volver=/admin` como en el resto del panel.

@@ -79,7 +79,7 @@ Ver `proposal.md` (Why). Estado actual que condiciona el diseño:
 
 - `frontend/src/pages/admin/admin.ts` exporta `rutasAdmin: Route[]` con `/admin`. Reusa `consultarSesion`, `api`, `el`/`mount`, `alerta`/`mensajeDe` y las clases del shell de C-07 (barra superior, `main`), sin navegación lateral (una sola pantalla).
 - Guard igual al del panel: consulta la sesión; sin sesión → `/login?volver=/admin`; rol distinto → `/panel`.
-- Carga métricas y consultorios en paralelo. Plan: `<select>` por fila; estado: botón con confirmación en `<dialog>` nativo (foco atrapado, Escape cierra, el foco vuelve al botón). Fechas con `Intl.DateTimeFormat('es-AR')`.
+- Carga métricas y consultorios en paralelo. Plan: `<select>` por fila; estado: botón con confirmación en `<dialog>` nativo (foco atrapado, Escape cierra, el foco vuelve al botón). Fechas y horas con `Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })`, nunca en UTC: el aviso de cuota agotada calcula el próximo 00:00 UTC (reinicio de la cuota) y lo muestra en hora de Buenos Aires ("salen mañana desde las 21:00"). La API sigue devolviendo instantes UTC y los meses de las métricas siguen siendo meses UTC (D4, pregunta 5).
 - Estilos: `components.css` ya tiene `shell`, `alert`, `btn`, `empty-state` y `page-head`. Tabla (`table-wrap`), `kpi` y `chip` (etiqueta de estado) existen solo en `design-system/components.html`: se copian a `pages/admin/admin.css`, solo con tokens (sin tocar `components.css`, que es fuera de zona).
 - Mockup: `mockups/admin.html` con el formato de C-07 (ver pregunta abierta 1).
 
@@ -140,7 +140,7 @@ Sin migraciones ni variables de entorno nuevas. Despliegue normal; rollback revi
 
 Cada una tiene un default ya reflejado en specs y tareas; cambiarla toca solo escenarios puntuales.
 
-1. **¿Aplica la política de mockups a la página de admin?** La ficha dice "interna, no requiere mockup público: confirmar con el equipo". *Default*: se incluye `mockups/admin.html` con el formato de C-07 y queda **sin aprobar**. Decide: el equipo antes del apply. Si no hace falta aprobarlo, sirve como referencia; si hace falta, el apply espera la aprobación.
+1. ~~¿Aplica la política de mockups a la página de admin?~~ **Resuelta (2026-11-29, equipo)**: `/admin` es una página interna; `mockups/admin.html` queda como referencia, se revisa en el PR y **no bloquea** la implementación.
 2. **Modo solo lectura y exportación para usuarios de un consultorio suspendido (RN-MT-03, RN-SG-04).** *Default*: fuera de C-23 (la ficha no lo incluye y C-08 lo dejó "para C-23 o un change transversal"); el panel sigue funcionando igual. Decide: product owner; si entra, es un change transversal que toca todas las APIs de escritura.
 3. **Notificaciones de un consultorio suspendido** (C-05 pregunta 5). *Default*: siguen `PENDIENTE` y salen al reactivar. Alternativa: marcarlas `FALLIDA` al suspender. Decide: product owner.
 4. **Valor igual al actual.** *Default*: 200 sin cambio ni auditoría. Alternativa: auditar también el intento. Decide: equipo.
