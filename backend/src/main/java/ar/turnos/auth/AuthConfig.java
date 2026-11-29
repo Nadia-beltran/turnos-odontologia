@@ -5,6 +5,7 @@ import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -26,8 +27,9 @@ class AuthConfig {
     @Bean
     SecurityExtension filtrosDeAuth(@Value("${app.auth.limite-tasa.capacidad}") long capacidad,
             @Value("${app.auth.limite-tasa.ventana}") Duration ventana) {
+        // Solo POST: GET /api/auth/me no recibe credenciales y el guard del panel lo llama en cada navegación.
         return http -> http
-                .addFilterBefore(new LimiteTasaFilter(PathPatternRequestMatcher.withDefaults().matcher("/api/auth/**"), capacidad, ventana), CsrfFilter.class)
+                .addFilterBefore(new LimiteTasaFilter(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/auth/**"), capacidad, ventana), CsrfFilter.class)
                 .addFilterAfter(new TenantSesionFilter(), AuthorizationFilter.class);
     }
 }

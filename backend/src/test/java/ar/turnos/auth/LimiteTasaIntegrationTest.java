@@ -2,6 +2,7 @@ package ar.turnos.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import org.junit.jupiter.api.Test;
@@ -62,5 +63,18 @@ class LimiteTasaIntegrationTest extends AbstractIntegrationTest {
         }
         assertThat(login("192.0.2.10", "nadie@example.com")).isEqualTo(429);
         assertThat(login("192.0.2.20", "nadie@example.com")).isNotEqualTo(429);
+    }
+
+    /** El guard del panel consulta me en cada navegación: no consume el cupo de las rutas que reciben credenciales. */
+    @Test
+    void consultarLaSesionNoConsumeElCupo() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            int status = mvc.perform(get("/api/auth/me").with(r -> {
+                r.setRemoteAddr("192.0.2.40");
+                return r;
+            })).andReturn().getResponse().getStatus();
+            assertThat(status).isEqualTo(401);
+        }
+        assertThat(login("192.0.2.40", "nadie@example.com")).isNotEqualTo(429);
     }
 }

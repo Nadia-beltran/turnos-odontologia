@@ -93,7 +93,7 @@ turnos-odontologia/
 - **Autorización**: `@PreAuthorize` por rol en los controllers, además del filtro de tenant en la persistencia.
 - **Pacientes sin cuenta**: tokens opacos de 128 bits o más, guardados como hash SHA-256, con vencimiento y revocación (RN-SG-01).
 - **Validación de input**: Bean Validation en los DTO, normalización de DNI y email, y límites de longitud. Ningún HTML se acepta ni se renderiza sin escapar (el frontend usa `textContent`, nunca `innerHTML` con datos).
-- **Límite de tasa**: en memoria (por ejemplo, Bucket4j) sobre `/api/public/**` y `/api/auth/**` (RN-SG-05).
+- **Límite de tasa**: en memoria (por ejemplo, Bucket4j) sobre `/api/public/**` y los POST de `/api/auth/**` (RN-SG-05). `GET /api/auth/me` queda fuera porque el panel lo consulta en cada navegación.
 - **Headers**: CSP estricta en el hosting estático, HSTS, `X-Content-Type-Options` y `Referrer-Policy: no-referrer`, para que los tokens de la URL no se filtren a terceros.
 - **Secretos**: solo en variables de entorno del hosting. Nunca en el repositorio. `.env` en `.gitignore`.
 - **Datos personales**: datos mínimos, cifrado en tránsito (TLS) y exportación disponible. Las obligaciones legales se detallan en `09_decisiones_y_supuestos.md` y en PA-07.
