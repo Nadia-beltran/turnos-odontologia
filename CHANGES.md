@@ -493,7 +493,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 ## FASE 6 — Lista de espera (diferencial)
 
 ### [C-17] `lista-espera-api`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #17, merge d50cc9c)
 - **Responsable**: m2
 - **Resultado**: al liberarse un turno se ofrece a los inscriptos compatibles (como máximo 20). Con dos aceptaciones simultáneas gana exactamente una y la otra recibe 409. Las ofertas vencen y las inscripciones caducan.
 - **Zona**: `backend/src/main/java/ar/turnos/listaespera/`, `backend/src/main/resources/db/migration/`
@@ -541,7 +541,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 > Puede avanzar en paralelo con las fases 4 a 6 desde C-10.
 
 ### [C-19] `ficha-clinica-api`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #19, merge d5a837e)
 - **Responsable**: m4
 - **Resultado**: el odontograma y las evoluciones se registran sin UPDATE ni DELETE posibles. El estado vigente se calcula por pieza y cara, y cada lectura de ficha queda auditada. Solo accede `ODONTOLOGO`.
 - **Zona**: `backend/src/main/java/ar/turnos/clinica/`, `backend/src/main/resources/db/migration/`
@@ -619,7 +619,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/01_vision_y_objetivos.md` §Métricas de éxito
 
 ### [C-23] `admin-saas`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #23, merge 1e44add)
 - **Responsable**: m1
 - **Resultado**: el `ADMIN_SAAS` lista consultorios, cambia el plan, suspende y reactiva, y ve métricas de plataforma y consumo de la cuota de email, sin acceso a datos de pacientes.
 - **Zona**: `backend/src/main/java/ar/turnos/admin/`, `frontend/src/pages/admin/`
