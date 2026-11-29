@@ -278,7 +278,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/09_decisiones_y_supuestos.md` DD-11, SU-06
 
 ### [C-07] `auth-ui-panel-shell`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #23, merge e64023b)
 - **Responsable**: m1 (reasignada desde m3, 2026-11-29)
 - **Resultado**: las páginas de registro, login, verificación y recuperación funcionan contra la API, y el panel protegido redirige al login sin sesión. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/auth/`, `frontend/src/pages/panel/`, `frontend/src/shared/`
