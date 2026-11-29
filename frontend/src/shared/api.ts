@@ -10,9 +10,12 @@ export class ApiError extends Error {
   readonly title: string;
   readonly detail: string;
   readonly errors: FieldError[];
+  /** `type` del Problem Details (por ejemplo `urn:turnos:error:token-vencido`). */
+  readonly type: string;
 
-  constructor(status: number, title: string, detail: string, errors: FieldError[] = []) {
+  constructor(status: number, title: string, detail: string, errors: FieldError[] = [], type = 'about:blank') {
     super(detail);
+    this.type = type;
     this.name = 'ApiError';
     this.status = status;
     this.title = title;
@@ -41,11 +44,31 @@ function leerCookie(nombre: string): string | null {
   return null;
 }
 
+// Un solo GET para obtener la cookie XSRF-TOKEN aunque varias requests la necesiten a la vez (design D6 de C-07).
+// Va a /api/auth/me porque pasa por la cadena con CSRF; su respuesta (401 sin sesión) no importa.
+let csrfEnCurso: Promise<void> | null = null;
+function obtenerCsrf(): Promise<void> {
+  csrfEnCurso ??= fetch('/api/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(() => undefined, () => undefined)
+    .finally(() => {
+      csrfEnCurso = null;
+    });
+  return csrfEnCurso;
+}
+
+let sesionVencida: (() => void) | null = null;
+
+/** Registra qué hacer cuando la API responde 401 fuera de /api/auth/ (design D5 de C-07). */
+export function alSesionVencida(fn: (() => void) | null): void {
+  sesionVencida = fn;
+}
+
 export async function api<T = unknown>(path: `/api/${string}`, options: Options = {}): Promise<T> {
   const method = options.method ?? 'GET';
   const headers = new Headers({ Accept: 'application/json, application/problem+json' });
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
   if (MODIFICAN.has(method)) {
+    if (leerCookie('XSRF-TOKEN') === null) await obtenerCsrf();
     const token = leerCookie('XSRF-TOKEN');
     if (token !== null) headers.set('X-XSRF-TOKEN', token);
   }
@@ -62,7 +85,11 @@ export async function api<T = unknown>(path: `/api/${string}`, options: Options 
     throw new ApiError(0, 'Sin conexión', DETALLE_RED);
   }
 
-  if (!response.ok) throw await aError(response);
+  if (!response.ok) {
+    // El 401 de /api/auth/ es de credenciales o lo maneja el guard: no es una sesión vencida.
+    if (response.status === 401 && !path.startsWith('/api/auth/')) sesionVencida?.();
+    throw await aError(response);
+  }
   if (response.status === 204 || response.headers.get('Content-Length') === '0') {
     return undefined as T;
   }
@@ -87,6 +114,7 @@ async function aError(response: Response): Promise<ApiError> {
       typeof r['title'] === 'string' ? r['title'] : generico.title,
       typeof r['detail'] === 'string' ? r['detail'] : DETALLE_GENERICO,
       errors,
+      typeof r['type'] === 'string' ? r['type'] : undefined,
     );
   } catch {
     return generico;

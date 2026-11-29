@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda · {brand} (mockup C-07)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+<!--
+  Mockup C-07 · /panel/agenda · ODONTOLOGO con email sin verificar.
+  Escritorio (≥1024 px): barra lateral fija. Celular: barra superior con botón "Menú" (probalo: abre y cierra, también con Escape).
+  "Disponible pronto" es el estado de cada sección hasta su change (C-09, C-13, C-18, C-22).
+-->
+<div class="shell">
+  <header class="shell__top">
+    <a class="shell__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <button class="btn btn--secondary btn--sm shell__menu-btn" type="button" aria-expanded="false" aria-controls="nav-panel" id="menu-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menú
+    </button>
+  </header>
+
+  <nav class="shell__nav" id="nav-panel" aria-label="Secciones del panel">
+    <a class="shell__brand shell__nav-brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <div class="shell__clinic"><strong>Estudio Pérez</strong>Consultorio</div>
+    <ul class="nav-list">
+      <li><a href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a></li>
+      <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Pacientes</a></li>
+      <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lista de espera</a></li>
+      <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reportes</a></li>
+      <li><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Configuración</a></li>
+    </ul>
+    <div class="shell__user">
+      <div class="avatar" aria-hidden="true">AP</div>
+      <div class="shell__user-text"><strong>Ana Pérez</strong><span>Odontóloga/o</span></div>
+      <button class="btn btn--ghost btn--sm" type="button">Cerrar sesión</button>
+    </div>
+  </nav>
+
+  <main class="shell__main" tabindex="-1">
+    <div class="alert alert--warning" role="status">
+      <span class="alert__icon" aria-hidden="true">!</span>
+      <div>
+        <p><strong>Verificá tu email para activar las reservas online</strong>Te enviamos un link a ana@estudioperez.com.ar. Hasta verificarlo, tu página pública no acepta turnos.</p>
+        <div class="alert__actions"><button class="btn btn--secondary btn--sm" type="button">Reenviar link</button></div>
+      </div>
+    </div>
+
+    <div class="page-head"><h1>Agenda</h1></div>
+
+    <div class="empty-state">
+      <div class="empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <h2>Disponible pronto</h2>
+      <p class="muted">Esta sección llega en una próxima versión del panel.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Solo mockup: comportamiento del disclosure (design D12).
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var nav = document.getElementById('nav-panel');
+    function set(open) { btn.setAttribute('aria-expanded', String(open)); nav.classList.toggle('is-open', open); }
+    btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) { e.preventDefault(); set(false); } });
+    if (location.hash === '#menu') set(true);
+  })();
+</script>
+</body>
+</html>

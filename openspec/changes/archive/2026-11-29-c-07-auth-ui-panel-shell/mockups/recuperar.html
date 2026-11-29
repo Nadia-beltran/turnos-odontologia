@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperar contraseña · {brand} (mockup C-07)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+
+<p class="mock-note">Mockup C-07 · <strong>/recuperar</strong> (sin token: pedido) y <strong>/recuperar?token=…</strong> (restablecer; el token se quita de la URL) · cinco estados apilados.</p>
+
+<section class="mock-state" aria-label="Estado: pedir link">
+  <span class="mock-state__label">1 · Pedir link (sin token)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Recuperá tu contraseña</h1>
+      <p class="muted">Te enviamos un link para crear una nueva.</p>
+      <form novalidate>
+        <div class="field">
+          <label for="p1-email">Email de tu cuenta</label>
+          <input class="input" id="p1-email" name="email" type="email" autocomplete="email" inputmode="email">
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Enviar link</button>
+      </form>
+      <div class="auth-card__links"><a href="login.html">Volver a ingresar</a></div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: pedido enviado">
+  <span class="mock-state__label">2 · Pedido enviado (mismo mensaje exista o no la cuenta)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="status">
+        <div class="auth-status__icon auth-status__icon--mail" aria-hidden="true">✉</div>
+        <h1>Revisá tu email</h1>
+        <p class="muted">Si existe una cuenta con ese email, te llega un link para crear una contraseña nueva. Vale por 1 hora y sirve una sola vez.</p>
+        <a class="btn btn--secondary btn--block" href="login.html">Volver a ingresar</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: nueva contraseña">
+  <span class="mock-state__label">3 · Nueva contraseña (con token), con error de confirmación</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Creá una contraseña nueva</h1>
+      <form novalidate>
+        <div class="field">
+          <label for="p3-pass">Contraseña nueva</label>
+          <input class="input" id="p3-pass" name="password" type="password" autocomplete="new-password" value="••••••••••••" aria-describedby="p3-hint">
+          <span class="hint" id="p3-hint">Al menos 10 caracteres.</span>
+        </div>
+        <div class="field">
+          <label for="p3-conf">Repetí la contraseña</label>
+          <input class="input" id="p3-conf" type="password" autocomplete="new-password" value="•••••••••••" aria-invalid="true" aria-describedby="p3-conf-err">
+          <span class="error" id="p3-conf-err">Las contraseñas no coinciden.</span>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Guardar contraseña</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: contraseña cambiada">
+  <span class="mock-state__label">4 · Contraseña cambiada</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="status">
+        <div class="auth-status__icon auth-status__icon--ok" aria-hidden="true">✓</div>
+        <h1>Listo, cambiaste tu contraseña</h1>
+        <p class="muted">Ya podés ingresar con la contraseña nueva.</p>
+        <a class="btn btn--primary btn--block" href="login.html">Ingresar</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: link vencido">
+  <span class="mock-state__label">5 · Link vencido o inválido</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="alert">
+        <div class="auth-status__icon auth-status__icon--warn" aria-hidden="true">!</div>
+        <h1>Este link ya no sirve</h1>
+        <p class="muted">Venció (dura 1 hora) o ya se usó. Pedí uno nuevo y usalo apenas te llegue.</p>
+        <a class="btn btn--primary btn--block" href="#">Pedir otro link</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>
