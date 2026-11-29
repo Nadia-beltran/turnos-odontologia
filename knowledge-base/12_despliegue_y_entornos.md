@@ -1,6 +1,6 @@
 # Despliegue y Entornos
 
-Restricción: **presupuesto cero**. Por **DD-17** el proyecto funciona **solo en local**: no hay entorno de producción. La fila de producción y los requisitos de abajo quedan como referencia de DD-16 (reemplazada), con los pasos en `docs/despliegue.md`, por si se retoma un despliegue.
+Restricción: **presupuesto cero**. Por **DD-17** el proyecto funciona **solo en local**: no hay entorno de producción. La fila de producción y los requisitos de abajo quedan como referencia de DD-16 (reemplazada). La guía de despliegue, el `Dockerfile`, `netlify.toml` y `_redirects` se eliminaron; si se retoma un despliegue, se recuperan del historial de Git (merge `8aec157` de C-03).
 
 ## Entornos
 

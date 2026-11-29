@@ -120,12 +120,12 @@
 - Oracle Always Free: siempre encendido, pero pide tarjeta, la capacidad es incierta y el mantenimiento es manual.
 
 **Trade-offs aceptados**: el servicio depende de que el cron funcione para no dormirse; si falla, el paciente sufre un arranque en frío. Es una plataforma por pieza, con cuatro cuentas. El email queda **fuera de esta DD**: Render Free impide el SMTP, así que hace falta un proveedor con API HTTP (PA-03, parte de email). C-05 dejó el envío detrás del puerto `EnviadorEmail`.
-**Fuentes**: changelog de Render sobre el bloqueo de SMTP; documentación de Neon sobre `btree_gist`; comparativas de planes gratuitos de 2026 (ver `docs/despliegue.md`).
+**Fuentes**: changelog de Render sobre el bloqueo de SMTP; documentación de Neon sobre `btree_gist`; comparativas de planes gratuitos de 2026 (listadas en la guía de despliegue, eliminada por DD-17; se recupera del historial de Git, merge `8aec157`).
 **Decidido por**: la usuaria, el 2026-11-28 (change `c-03-despliegue-esqueleto`).
 
 ### DD-17 — Solo entorno local, sin despliegue en la nube
 **Decisión**: el proyecto funciona solo en local (`docker compose`, `./gradlew bootRun` con perfil `dev` y `vite dev`). No se crean cuentas en Neon, Render, Netlify ni cron-job.org, y no se despliega en la nube. Reemplaza a DD-16.
-**Contexto**: C-03 dejó fusionados en `main` la salud (`/api/health`), el tick con secreto, la sonda de cookie, el `Dockerfile`, el perfil `prod` y `docs/despliegue.md`. Nada de eso se usa en la nube, pero queda disponible si se retoma un despliegue.
+**Contexto**: C-03 dejó fusionados en `main` la salud (`/api/health`), el tick con secreto, la sonda de cookie, el `Dockerfile`, el perfil `prod` y `docs/despliegue.md`. Los endpoints y el perfil `prod` quedan; el `Dockerfile`, `.dockerignore`, `netlify.toml`, `_redirects` y la guía se eliminaron después (2026-11-28) y se recuperan del historial de Git (merge `8aec157`) si se retoma un despliegue.
 **Consecuencias**:
 - C-03 se cierra sin la verificación en producción (tareas 3.2, 4.x y 5.x descartadas).
 - En local el trabajo periódico lo corre `TickProgramado` cada 5 minutos; el tick externo no hace falta.

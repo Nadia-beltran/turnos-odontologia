@@ -42,7 +42,7 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// Un único jar ejecutable con nombre fijo para el Dockerfile (C-03, design D7).
+// Un único jar ejecutable con nombre fijo (build/libs/app.jar).
 tasks.named('bootJar') {
 	archiveFileName = 'app.jar'
 }
