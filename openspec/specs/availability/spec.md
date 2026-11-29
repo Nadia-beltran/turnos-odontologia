@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change c-11-disponibilidad. Update Purpose after archive.
+Calcula qué inicios de turno están libres para una prestación en un consultorio: dentro de las franjas de atención, sin bloqueos ni turnos activos superpuestos, respetando la anticipación mínima y el horizonte de reserva, en pasos de 15 minutos y en la zona horaria del consultorio. La usan la reserva online y la agenda del consultorio.
 
 ## Requirements
 

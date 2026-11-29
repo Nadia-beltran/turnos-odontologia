@@ -19,34 +19,43 @@ Los endpoints `/api/agenda` y `/api/turnos` SHALL estar disponibles solo para `O
 - **THEN** (ENTONCES) la respuesta es 404 y el turno de B no cambia
 
 ### Requirement: Agenda por rango de fechas
-`GET /api/agenda?desde=&hasta=` SHALL devolver los turnos activos (`RESERVADO`, `CONFIRMADO`, `ATENDIDO`, `AUSENTE`), sobreturnos incluidos, cuyo inicio cae entre `desde` y `hasta` (fechas locales del consultorio, ambas inclusivas), ordenados por inicio. Cada turno SHALL incluir id, inicio y fin en ISO-8601 con el desplazamiento del consultorio, estado, si es sobreturno, origen, id y nombre y apellido del paciente, id y nombre de la prestación, y `pendienteRegistrar`, verdadero cuando el turno está `RESERVADO` o `CONFIRMADO` y su inicio ya pasó (RN-AS-01). La respuesta MUST NOT incluir DNI, email, teléfono ni datos clínicos. Un rango con `hasta` anterior a `desde`, de más de 31 días o con fechas inválidas MUST responder 400.
+`GET /api/agenda?desde=&hasta=` SHALL devolver los turnos activos (`RESERVADO`, `CONFIRMADO`, `ATENDIDO`, `AUSENTE`), sobreturnos incluidos, cuyo inicio cae entre `desde` y `hasta` (fechas locales del consultorio, ambas inclusivas), ordenados por inicio.
 
 #### Scenario: Día con turnos
 - **GIVEN** (DADO) en A un turno `CONFIRMADO` de `Paciente Ficticio` para `Consulta` el 2026-12-01 a las 10:00 local y un sobreturno a la misma hora
 - **WHEN** (CUANDO) se pide `GET /api/agenda?desde=2026-12-01&hasta=2026-12-01`
 - **THEN** (ENTONCES) la respuesta es 200 con los dos turnos, el inicio `2026-12-01T10:00:00-03:00`, uno marcado como sobreturno, y sin DNI ni contacto
 
+#### Scenario: Cancelados fuera de la agenda
+- **GIVEN** (DADO) un turno `CANCELADO` y uno `REPROGRAMADO` en el día
+- **WHEN** (CUANDO) se pide la agenda del día
+- **THEN** (ENTONCES) ninguno de los dos aparece
+
+### Requirement: Campos de cada turno de la agenda
+Cada turno de `GET /api/agenda` SHALL incluir id, inicio y fin en ISO-8601 con el desplazamiento del consultorio, estado, si es sobreturno, origen, id y nombre y apellido del paciente, id y nombre de la prestación, y `pendienteRegistrar`, verdadero cuando el turno está `RESERVADO` o `CONFIRMADO` y su inicio ya pasó (RN-AS-01).
+
 #### Scenario: Turno pasado sin registrar
 - **GIVEN** (DADO) un turno `RESERVADO` que empezó hace una hora y otro `ATENDIDO` de la misma mañana
 - **WHEN** (CUANDO) se pide la agenda del día
 - **THEN** (ENTONCES) el primero tiene `pendienteRegistrar` verdadero y el segundo falso
 
-#### Scenario: Cancelados fuera de la agenda
-- **GIVEN** (DADO) un turno `CANCELADO` y uno `REPROGRAMADO` en el día
-- **WHEN** (CUANDO) se pide la agenda del día
-- **THEN** (ENTONCES) ninguno de los dos aparece
+### Requirement: Datos y rango válidos de la agenda
+La respuesta de `GET /api/agenda` MUST NOT incluir DNI, email, teléfono ni datos clínicos. Un rango con `hasta` anterior a `desde`, de más de 31 días o con fechas inválidas MUST responder 400.
 
 #### Scenario: Rango demasiado largo
 - **WHEN** (CUANDO) se pide `GET /api/agenda?desde=2026-12-01&hasta=2027-01-15`
 - **THEN** (ENTONCES) la respuesta es 400
 
 ### Requirement: Carga manual de turno
-`POST /api/turnos` con paciente, prestación, inicio en la hora local del consultorio y `esSobreturno` SHALL crear un turno `RESERVADO` con origen `CONSULTORIO` (201) y devolverlo en el formato de la agenda. El consultorio SHALL poder cargarlo fuera del horario de atención y sobre bloqueos (RN-AG-07). Un inicio que no sea posterior al instante actual MUST responder 400. Un paciente o una prestación inexistentes o de otro consultorio MUST responder 404. Ninguna respuesta de error deja turno creado.
+`POST /api/turnos` con paciente, prestación, inicio en la hora local del consultorio y `esSobreturno` SHALL crear un turno `RESERVADO` con origen `CONSULTORIO` (201) y devolverlo en el formato de la agenda. El consultorio SHALL poder cargarlo fuera del horario de atención y sobre bloqueos (RN-AG-07).
 
 #### Scenario: Turno fuera de horario
 - **GIVEN** (DADO) el consultorio A atiende hasta las 18:00 local
 - **WHEN** (CUANDO) la recepcionista carga un turno a las 19:00 local de mañana
 - **THEN** (ENTONCES) la respuesta es 201 y el turno queda `RESERVADO` con origen `CONSULTORIO`
+
+### Requirement: Errores de la carga manual
+En `POST /api/turnos`, un inicio que no sea posterior al instante actual MUST responder 400. Un paciente o una prestación inexistentes o de otro consultorio MUST responder 404. Ninguna respuesta de error deja turno creado.
 
 #### Scenario: Inicio en el pasado
 - **WHEN** (CUANDO) se carga un turno con inicio hace una hora
@@ -74,12 +83,15 @@ Si la carga manual sin sobreturno choca con otro turno activo, la respuesta SHAL
 - **THEN** (ENTONCES) la respuesta es 409 y el turno sigue `RESERVADO`
 
 ### Requirement: Reprogramación desde el consultorio
-`POST /api/turnos/{id}/reprogramar` con un inicio nuevo en la hora local del consultorio SHALL reprogramar atómicamente un turno `RESERVADO` o `CONFIRMADO` antes de su inicio (RN-TU-04, RN-TU-05) y devolver el turno nuevo (200). El turno nuevo no es sobreturno y puede quedar fuera del horario de atención (RN-AG-07). Un inicio nuevo que no sea futuro MUST responder 400; un horario ocupado, 409 de horario ocupado sin `sobreturnoPosible`; un turno ya empezado o en otro estado, 409. En todos los errores el original queda intacto.
+`POST /api/turnos/{id}/reprogramar` con un inicio nuevo en la hora local del consultorio SHALL reprogramar atómicamente un turno `RESERVADO` o `CONFIRMADO` antes de su inicio (RN-TU-04, RN-TU-05) y devolver el turno nuevo (200). El turno nuevo no es sobreturno y puede quedar fuera del horario de atención (RN-AG-07).
 
 #### Scenario: Reprogramación válida
 - **GIVEN** (DADO) un turno `CONFIRMADO` mañana a las 10:00 local
 - **WHEN** (CUANDO) se reprograma a pasado mañana a las 15:00 local
 - **THEN** (ENTONCES) la respuesta es 200 con un turno `RESERVADO` a las 15:00, y el original queda `REPROGRAMADO`
+
+### Requirement: Errores de la reprogramación
+En `POST /api/turnos/{id}/reprogramar`, un inicio nuevo que no sea futuro MUST responder 400; un horario ocupado, 409 de horario ocupado sin `sobreturnoPosible`; un turno ya empezado o en otro estado, 409. En todos los errores el turno original queda intacto.
 
 #### Scenario: Horario nuevo ocupado
 - **GIVEN** (DADO) otro turno activo pasado mañana a las 15:00 local

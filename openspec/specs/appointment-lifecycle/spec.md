@@ -256,7 +256,7 @@ Cada turno creado por un alta (carga manual, reserva online u oferta de lista de
 - **THEN** (ENTONCES) existe un token de gestión vigente para ese turno y en la base solo está su hash
 
 ### Requirement: Emails al paciente por cambios del turno
-En la misma transacción del cambio, el sistema SHALL encolar en el outbox un email al email del paciente (RN-NO-01): `RESERVA_CONFIRMADA` al crear un turno, con prestación, fecha y hora en la zona del consultorio, dirección del consultorio y el link `/t/{token}`; `TURNO_CANCELADO` al cancelarlo, quien sea el actor, con el turno cancelado y el link para volver a reservar `/c/{slug}`; y `TURNO_REPROGRAMADO` al reprogramarlo, con los datos del turno nuevo y su link `/t/{token}` nuevo. Si la transacción se revierte, MUST NOT quedar ningún email encolado. El payload MUST NOT incluir DNI ni datos clínicos (RN-SG-06). Confirmar y registrar asistencia MUST NOT encolar emails.
+En la misma transacción del cambio, el sistema SHALL encolar en el outbox un email al email del paciente (RN-NO-01): `RESERVA_CONFIRMADA` al crear un turno, con prestación, fecha y hora en la zona del consultorio, dirección del consultorio y el link `/t/{token}`; `TURNO_CANCELADO` al cancelarlo, quien sea el actor, con el turno cancelado y el link para volver a reservar `/c/{slug}`; y `TURNO_REPROGRAMADO` al reprogramarlo, con los datos del turno nuevo y su link `/t/{token}` nuevo.
 
 #### Scenario: Carga manual encola confirmación
 - **GIVEN** (DADO) un paciente ficticio con email `paciente.ficticio@example.com`
@@ -270,6 +270,9 @@ En la misma transacción del cambio, el sistema SHALL encolar en el outbox un em
 #### Scenario: Reprogramación encola el link nuevo
 - **WHEN** (CUANDO) se reprograma un turno
 - **THEN** (ENTONCES) hay una notificación `TURNO_REPROGRAMADO` con el horario nuevo y un link `/t/` que resuelve al turno nuevo, y el token del original ya no resuelve
+
+### Requirement: Límites de los emails del turno
+Si la transacción del cambio se revierte, MUST NOT quedar ningún email encolado. El payload de los emails del turno MUST NOT incluir DNI ni datos clínicos (RN-SG-06). Confirmar un turno y registrar asistencia MUST NOT encolar emails.
 
 #### Scenario: Alta rechazada sin email
 - **WHEN** (CUANDO) un alta falla como horario ocupado
