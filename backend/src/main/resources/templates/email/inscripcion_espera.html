@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{_layout.html :: encabezado}"></div>
+<p style="font-family: sans-serif;">Hola <span th:text="${nombre}">Nombre</span>, te anotamos en la lista de espera.</p>
+<p style="font-family: sans-serif;">Si se libera un turno entre el <strong th:text="${fechaDesde}">2 de diciembre</strong> y el
+    <strong th:text="${fechaHasta}">20 de diciembre</strong><span th:if="${prestacion != null}"> para <span th:text="${prestacion}">Consulta</span></span>,
+    te lo ofrecemos por email. El primero que acepta se queda con el turno.</p>
+<p style="font-family: sans-serif;">Para salir de la lista: <a th:href="${linkBaja}" th:text="${linkBaja}">Darme de baja</a></p>
+<div th:replace="~{_layout.html :: pie}"></div>
+</body>
+</html>

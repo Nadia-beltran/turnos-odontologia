@@ -65,6 +65,9 @@ app:
       consultas:
         capacidad: 60
         ventana: PT1M
+      inscripciones:            # C-17 P9: inscripción en lista de espera, por IP
+        capacidad: 10
+        ventana: PT1H
   plan:
     gratuito:
       reservas-online-mes: 100  # RN-PL-01; valor provisional hasta resolver PA-01

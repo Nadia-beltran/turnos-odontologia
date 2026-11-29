@@ -1,0 +1,7 @@
+Hola [(${nombre})], te anotamos en la lista de espera.
+
+Si se libera un turno entre el [(${fechaDesde})] y el [(${fechaHasta})][# th:if="${prestacion != null}"] para [(${prestacion})][/], te lo ofrecemos por email. El primero que acepta se queda con el turno.
+
+Para salir de la lista: [(${linkBaja})]
+
+[(${consultorio})] vía [(${marca})] · herramienta de turnos

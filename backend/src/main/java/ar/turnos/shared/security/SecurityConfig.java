@@ -61,13 +61,18 @@ public class SecurityConfig {
             @Value("${app.public.limite-tasa.reservas.capacidad}") long capacidadReservas,
             @Value("${app.public.limite-tasa.reservas.ventana}") Duration ventanaReservas,
             @Value("${app.public.limite-tasa.consultas.capacidad}") long capacidadConsultas,
-            @Value("${app.public.limite-tasa.consultas.ventana}") Duration ventanaConsultas) throws Exception {
+            @Value("${app.public.limite-tasa.consultas.ventana}") Duration ventanaConsultas,
+            @Value("${app.public.limite-tasa.inscripciones.capacidad}") long capacidadInscripciones,
+            @Value("${app.public.limite-tasa.inscripciones.ventana}") Duration ventanaInscripciones) throws Exception {
         PathPatternRequestMatcher.Builder rutas = PathPatternRequestMatcher.withDefaults();
         http
                 .securityMatcher(RUTAS_PUBLICAS_SIN_SESION)
                 // C-14 D8 / RN-SG-05: reservas y consultas públicas con cupos separados por IP
                 .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.POST, "/api/public/c/*/reservas"),
                         capacidadReservas, ventanaReservas), AuthorizationFilter.class)
+                // C-17 P9: la inscripción en lista de espera tiene su propio cupo, aparte del de reservas y consultas
+                .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.POST, "/api/public/c/*/lista-espera"),
+                        capacidadInscripciones, ventanaInscripciones), AuthorizationFilter.class)
                 .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.GET, "/api/public/**"),
                         capacidadConsultas, ventanaConsultas), AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())

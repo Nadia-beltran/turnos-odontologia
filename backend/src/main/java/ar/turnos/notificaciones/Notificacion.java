@@ -69,10 +69,15 @@ public class Notificacion {
     @Column(name = "ultimo_error", columnDefinition = "text")
     private String ultimoError;
 
+    /** Envío de oferta que originó el email (C-17); permite descartarlo si la oferta ya no está abierta (KB 11). */
+    @Column(name = "oferta_envio_id", updatable = false)
+    private UUID ofertaEnvioId;
+
     protected Notificacion() {
     }
 
-    Notificacion(TipoNotificacion tipo, String destinatario, String payload, Instant programadaPara) {
+    Notificacion(TipoNotificacion tipo, String destinatario, String payload, Instant programadaPara, UUID ofertaEnvioId) {
+        this.ofertaEnvioId = ofertaEnvioId;
         this.tipo = tipo;
         this.prioridad = tipo.prioridad();
         this.destinatario = destinatario;
@@ -155,6 +160,10 @@ public class Notificacion {
 
     public Instant getEnviadaAt() {
         return enviadaAt;
+    }
+
+    public UUID getOfertaEnvioId() {
+        return ofertaEnvioId;
     }
 
     public String getUltimoError() {

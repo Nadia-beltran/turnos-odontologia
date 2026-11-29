@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración · {brand} (mockup C-23)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="../../../../frontend/src/styles/base.css">
+<link rel="stylesheet" href="../../../../frontend/src/styles/components.css">
+<link rel="stylesheet" href="admin.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+<!--
+  Mockup C-23 · /admin · ADMIN_SAAS. Datos ficticios.
+  Una sola pantalla, sin barra lateral: barra superior con marca, email del admin y "Cerrar sesión".
+  Sin datos de pacientes (RN-SG-03): solo datos del consultorio y números agregados.
+-->
+<p class="mock-note">Mockup C-23 · Página interna: <strong>referencia, sin aprobación previa</strong> (decisión del equipo, 2026-11-29; se revisa en el PR). Horas en hora de Buenos Aires. Datos ficticios.</p>
+
+<!-- ───────── Estado 1: principal, cuota al 83 % ───────── -->
+<div class="mock-state">
+<span class="mock-state__label">1 · Principal · cuota al 83 %</span>
+<div class="admin">
+  <header class="shell__top">
+    <a class="shell__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <div class="admin__user"><span>admin@ejemplo.test</span><button class="btn btn--ghost btn--sm" type="button">Cerrar sesión</button></div>
+  </header>
+
+  <main class="shell__main" tabindex="-1">
+    <div class="page-head"><h1>Administración</h1></div>
+
+    <div class="alert alert--warning" role="status">
+      <span class="alert__icon" aria-hidden="true">!</span>
+      <p><strong>Cuota de email al 83 %</strong>Hasta las 21:00 (hora de Buenos Aires) solo salen los emails prioritarios (verificación, ofertas, confirmaciones y cancelaciones). Los recordatorios esperan.</p>
+    </div>
+
+    <section aria-labelledby="h-metricas">
+      <h2 id="h-metricas">Plataforma</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi__value">6</span><span class="kpi__label">consultorios activos · 1 sin verificar · 1 suspendido</span></div>
+        <div class="kpi"><span class="kpi__value tabular">412</span><span class="kpi__label">turnos en noviembre</span></div>
+        <div class="kpi"><span class="kpi__value tabular">1.083</span><span class="kpi__label">emails enviados en noviembre · 4 fallidos</span></div>
+        <div class="kpi">
+          <span class="kpi__value tabular">250 <span class="kpi__label">de 300</span></span>
+          <span class="kpi__label">cuota de email de hoy (83 %)</span>
+          <span class="kpi__bar kpi__bar--warn" role="img" aria-label="83 % de la cuota diaria"><span style="width:83%"></span></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Últimos 6 meses</caption>
+          <thead><tr><th scope="col">Mes</th><th scope="col">Turnos</th><th scope="col">Emails enviados</th><th scope="col">Fallidos</th></tr></thead>
+          <tbody>
+            <tr><td>Junio 2026</td><td class="tabular">0</td><td class="tabular">0</td><td class="tabular">0</td></tr>
+            <tr><td>Julio 2026</td><td class="tabular">0</td><td class="tabular">0</td><td class="tabular">0</td></tr>
+            <tr><td>Agosto 2026</td><td class="tabular">38</td><td class="tabular">97</td><td class="tabular">0</td></tr>
+            <tr><td>Septiembre 2026</td><td class="tabular">151</td><td class="tabular">402</td><td class="tabular">2</td></tr>
+            <tr><td>Octubre 2026</td><td class="tabular">298</td><td class="tabular">811</td><td class="tabular">3</td></tr>
+            <tr><td>Noviembre 2026</td><td class="tabular">412</td><td class="tabular">1.083</td><td class="tabular">4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-consultorios">
+      <h2 id="h-consultorios">Consultorios</h2>
+      <div class="alert alert--success" role="status" style="margin-bottom:var(--space-4)">
+        <span class="alert__icon" aria-hidden="true">✓</span>
+        <p><strong>Plan actualizado</strong>Consultorio Norte pasó a plan Pago.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Consultorios de la plataforma</caption>
+          <thead><tr><th scope="col">Consultorio</th><th scope="col">Email de contacto</th><th scope="col">Alta</th><th scope="col">Plan</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Consultorio Norte</strong><br><span class="muted small">/c/consultorio-norte</span></td>
+              <td>contacto@norte.ejemplo.test</td><td class="tabular">27/11/2026</td>
+              <td><label class="sr-only" for="p1">Plan de Consultorio Norte</label><select id="p1"><option>Gratuito</option><option selected>Pago</option></select></td>
+              <td><span class="chip chip--activo">Activo</span></td>
+              <td><button class="btn btn--secondary btn--sm" type="button">Suspender</button></td>
+            </tr>
+            <tr>
+              <td><strong>Estudio Prueba Sur</strong><br><span class="muted small">/c/estudio-prueba-sur</span></td>
+              <td>hola@sur.ejemplo.test</td><td class="tabular">25/11/2026</td>
+              <td><label class="sr-only" for="p2">Plan de Estudio Prueba Sur</label><select id="p2"><option selected>Gratuito</option><option>Pago</option></select></td>
+              <td><span class="chip chip--pendiente">Sin verificar</span></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td><strong>Odontología Ficticia</strong><br><span class="muted small">/c/odontologia-ficticia</span></td>
+              <td>turnos@ficticia.ejemplo.test</td><td class="tabular">02/09/2026</td>
+              <td><label class="sr-only" for="p3">Plan de Odontología Ficticia</label><select id="p3"><option selected>Gratuito</option><option>Pago</option></select></td>
+              <td><span class="chip chip--suspendido">Suspendido</span></td>
+              <td><button class="btn btn--secondary btn--sm" type="button">Reactivar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+
+<!-- ───────── Estado 2: confirmación de suspensión ───────── -->
+<div class="mock-state">
+<span class="mock-state__label">2 · Confirmar suspensión (dialog nativo: Escape o "Cancelar" no envían)</span>
+<dialog class="confirm" open aria-labelledby="h-confirm">
+  <h2 id="h-confirm">¿Suspender Consultorio Norte?</h2>
+  <ul>
+    <li>Su página pública deja de aceptar reservas.</li>
+    <li>Sus emails quedan en espera hasta que lo reactives.</li>
+    <li>El cambio queda en la auditoría.</li>
+  </ul>
+  <div class="confirm__actions">
+    <button class="btn btn--secondary" type="button">Cancelar</button>
+    <button class="btn btn--danger" type="button">Suspender</button>
+  </div>
+</dialog>
+</div>
+
+<!-- ───────── Estado 3: cuota agotada ───────── -->
+<div class="mock-state">
+<span class="mock-state__label">3 · Cuota agotada</span>
+<main class="shell__main">
+  <div class="alert alert--danger" role="alert">
+    <span class="alert__icon" aria-hidden="true">!</span>
+    <p><strong>Cuota de email agotada (300 de 300)</strong>12 emails pendientes salen hoy desde las 21:00 (hora de Buenos Aires); después de esa hora, "mañana".</p>
+  </div>
+</main>
+</div>
+
+<!-- ───────── Estado 4: sin consultorios ───────── -->
+<div class="mock-state">
+<span class="mock-state__label">4 · Sin consultorios</span>
+<main class="shell__main">
+  <div class="empty-state">
+    <div class="empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div>
+    <h2>Todavía no hay consultorios registrados</h2>
+    <p class="muted">Cuando un odontólogo se registre, aparece acá.</p>
+  </div>
+</main>
+</div>
+
+<!-- ───────── Estado 5: carga y error ───────── -->
+<div class="mock-state">
+<span class="mock-state__label">5 · Carga y error de carga</span>
+<main class="shell__main">
+  <div class="loading" role="status" aria-live="polite" style="min-height:auto;padding:var(--space-8) 0"><span class="spinner spinner--lg" aria-hidden="true"></span><span>Cargando la administración…</span></div>
+  <div class="alert alert--danger" role="alert">
+    <span class="alert__icon" aria-hidden="true">!</span>
+    <div>
+      <p><strong>No pudimos cargar la administración</strong>Revisá tu conexión e intentá de nuevo.</p>
+      <div class="alert__actions"><button class="btn btn--secondary btn--sm" type="button">Probar de nuevo</button></div>
+    </div>
+  </div>
+</main>
+</div>
+</body>
+</html>

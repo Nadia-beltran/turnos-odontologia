@@ -5,7 +5,7 @@ import { el, mount } from '../../shared/dom';
 import { alerta, mensajeDe, ocupar } from '../../shared/form';
 import { consultarSesion, type Rol, type UsuarioActual } from '../../shared/sesion';
 import { navegar, type Route } from '../../router';
-import { paginaAuth, resultado, sinLayout } from '../auth/comun';
+import { paginaAuth, sinLayout } from '../auth/comun';
 import { pantallaConfiguracion } from './configuracion';
 
 type Forma = readonly [tag: 'path' | 'rect' | 'circle', attrs: Record<string, string>];
@@ -93,7 +93,7 @@ function panel(slug: string): Node {
     (usuario) => {
       if (!raiz.isConnected) return;
       if (!usuario) navegar(`/login?volver=${encodeURIComponent(ruta)}`, { reemplazar: true });
-      else if (usuario.rol === 'ADMIN_SAAS') montar(sinConsultorio());
+      else if (usuario.rol === 'ADMIN_SAAS') navegar('/admin', { reemplazar: true });
       else montar(shell(usuario, slug));
     },
     (e: unknown) => {
@@ -275,15 +275,4 @@ function avisoVerificacion(u: UsuarioActual): Node[] {
   });
   acciones.append(boton);
   return [aviso];
-}
-
-function sinConsultorio(): HTMLElement {
-  return paginaAuth(
-    resultado(
-      'info',
-      'Esta cuenta no administra un consultorio',
-      'Ingresaste como Administración. El panel de administración todavía no está disponible.',
-      botonLogout('btn btn--secondary btn--block'),
-    ),
-  ).raiz;
 }
