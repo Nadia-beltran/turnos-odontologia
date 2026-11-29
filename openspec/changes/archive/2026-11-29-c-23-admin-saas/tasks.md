@@ -46,3 +46,10 @@
 
 - Al fusionar: marcar `[x]` C-23 en `CHANGES.md`, sincronizar specs y archivar el change.
 - Si el product owner decide la pregunta abierta 2 (solo lectura de suspendidos), abrir un change transversal.
+
+## Archivado con tareas pendientes (2026-11-29)
+
+Se archivó con 19 de 21 tareas completas. Quedan pendientes, por decisión del equipo:
+
+- **0.1**: no se registró la aprobación en el README del mockup como tarea; el equipo resolvió la pregunta abierta 1 (el mockup es referencia, se revisa en el PR y no bloquea) y esa decisión quedó escrita en `design.md` y en la línea `Approval` del README.
+- **6.2**: verificación visual (`bootRun` contra PostgreSQL nativo + `vite dev`, login con el `ADMIN_SAAS` del seed, recorrer `/admin` a 390 y 1440, capturas en `mockups/verify/`, filas de auditoría en la base local) sin hacer: no había PostgreSQL local disponible. Hacerla antes de fusionar el PR.

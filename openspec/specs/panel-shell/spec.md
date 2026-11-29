@@ -82,11 +82,16 @@ Una respuesta 403 de la API SHALL informarse a la pantalla que hizo la request c
 - **THEN** la pantalla sigue visible, muestra el mensaje de permiso y la sesión sigue abierta
 
 ### Requirement: Cuenta sin consultorio
-Si el usuario actual es `ADMIN_SAAS`, el panel del consultorio SHALL mostrar un aviso de que esa cuenta no administra un consultorio, con la opción de cerrar sesión, en lugar del shell.
+Si el usuario actual es `ADMIN_SAAS`, el panel del consultorio SHALL llevarlo a `/admin`, reemplazando la entrada del historial, en lugar de mostrar el shell del consultorio.
 
 #### Scenario: Administrador SaaS
 - **WHEN** un `ADMIN_SAAS` inicia sesión y llega a `/panel`
-- **THEN** se muestra el aviso con "Cerrar sesión" y no se muestra la navegación del consultorio
+- **THEN** termina en `/admin` y no se muestra la navegación del consultorio
+
+#### Scenario: Administrador SaaS en una sección del consultorio
+- **GIVEN** (DADO) una sesión del `ADMIN_SAAS`
+- **WHEN** (CUANDO) abre `/panel/agenda`
+- **THEN** (ENTONCES) termina en `/admin` sin que se pida ninguna API del consultorio
 
 ### Requirement: Shell adaptable
 En pantallas de 1024 px o más, la navegación SHALL ser una barra lateral siempre visible. En pantallas más angostas SHALL plegarse detrás de un botón "Menú" con `aria-expanded`, que se cierra al elegir una sección o con Escape.
