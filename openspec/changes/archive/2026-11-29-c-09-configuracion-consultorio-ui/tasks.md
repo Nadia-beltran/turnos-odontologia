@@ -38,7 +38,7 @@
     - Reglas con 24 (rechazada) y con 25 (guardada, sin pisar el slug).
   - No se pudo probar: como `RECEPCION`, porque no hay forma de crear ese usuario hasta US-005; y la edición de una prestación en vivo. Los dos quedan cubiertos por tests.
 - [x] 5.3 Verificación visual: capturar cada pestaña a 390×844 y 1440×900 en `mockups/verify/`, compararla con el mockup aprobado, revisar la consola y las requests fallidas, y registrar `Visual verify` en `design.md`.
-- [ ] 5.4 Escribir el handoff `knowledge-base/entrega/C-09.md` (incluida la reasignación de m3 a m1) y marcar C-09 en `CHANGES.md` al fusionar.
+- [x] 5.4 Escribir el handoff `knowledge-base/entrega/C-09.md` (incluida la reasignación de m3 a m1) y marcar C-09 en `CHANGES.md` al fusionar.
 
 ## Workflow follow-up
 
