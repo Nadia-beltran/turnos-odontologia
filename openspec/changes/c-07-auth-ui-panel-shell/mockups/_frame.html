@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Solo captura: muestra un mockup en un iframe de 390 px (headless Edge no baja de ~500 px de ventana). Uso: _frame.html?p=login.html&h=844 -->
+<html lang="es"><head><meta charset="utf-8"><title>frame</title>
+<style>html,body{margin:0;background:#fff}iframe{display:block;border:0;width:390px}</style></head>
+<body><iframe id="f" title="mockup"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var f = document.getElementById('f');
+  f.style.height = (q.get('h') || '844') + 'px';
+  f.src = q.get('p') + (location.hash || '');
+</script>
+</body></html>

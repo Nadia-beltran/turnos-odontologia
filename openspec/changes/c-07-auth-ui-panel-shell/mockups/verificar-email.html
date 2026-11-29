@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar email · {brand} (mockup C-07)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+
+<p class="mock-note">Mockup C-07 · <strong>/verificar-email?token=…</strong> (el token se quita de la URL al leerlo) · cuatro estados apilados.</p>
+
+<section class="mock-state" aria-label="Estado: verificando">
+  <span class="mock-state__label">1 · Verificando</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="status" aria-live="polite">
+        <span class="spinner spinner--lg" aria-hidden="true"></span>
+        <h1>Verificando tu email…</h1>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: verificado">
+  <span class="mock-state__label">2 · Verificado</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="status">
+        <div class="auth-status__icon auth-status__icon--ok" aria-hidden="true">✓</div>
+        <h1>Tu email quedó verificado</h1>
+        <p class="muted">Tu consultorio ya está activo y tus pacientes pueden reservar online.</p>
+        <a class="btn btn--primary btn--block" href="panel.html">Ir al panel</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: link vencido">
+  <span class="mock-state__label">3 · Link vencido (token-vencido)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="alert">
+        <div class="auth-status__icon auth-status__icon--warn" aria-hidden="true">!</div>
+        <h1>Este link venció</h1>
+        <p class="muted">Los links de verificación duran 48 horas. Ingresá a tu panel y pedí uno nuevo desde el aviso de arriba.</p>
+        <a class="btn btn--primary btn--block" href="login.html">Ingresar para pedir otro link</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: link inválido">
+  <span class="mock-state__label">4 · Link inválido, ya usado o sin token (token-invalido)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <div class="auth-status" role="alert">
+        <div class="auth-status__icon auth-status__icon--error" aria-hidden="true">×</div>
+        <h1>Este link no es válido</h1>
+        <p class="muted">Puede que ya lo hayas usado o que esté incompleto. Si tu email ya está verificado, podés ingresar normalmente.</p>
+        <a class="btn btn--secondary btn--block" href="login.html">Ir a ingresar</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>

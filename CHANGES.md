@@ -255,7 +255,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/09_decisiones_y_supuestos.md` DD-09, DD-14
 
 ### [C-06] `auth-cuentas-sesion`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #11, merge 437c24c)
 - **Responsable**: m2
 - **Resultado**: un odontólogo se registra, verifica su email, inicia y cierra sesión y recupera su contraseña. El alta crea el consultorio completo, y la sesión sobrevive a un reinicio del backend.
 - **Zona**: `backend/src/main/java/ar/turnos/auth/`, `backend/src/main/java/ar/turnos/consultorio/`, `backend/src/main/resources/db/migration/`
@@ -279,7 +279,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 
 ### [C-07] `auth-ui-panel-shell`
 - **Estado**: `[ ]` pendiente
-- **Responsable**: m3
+- **Responsable**: m1 (reasignada desde m3, 2026-11-29)
 - **Resultado**: las páginas de registro, login, verificación y recuperación funcionan contra la API, y el panel protegido redirige al login sin sesión. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/auth/`, `frontend/src/pages/panel/`, `frontend/src/shared/`
 - **Scope**:

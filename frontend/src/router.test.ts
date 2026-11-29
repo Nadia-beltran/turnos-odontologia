@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { el } from './shared/dom';
-import { paginaNoEncontrada, resolver, startRouter, type Route, type Router } from './router';
+import { navegar, paginaNoEncontrada, resolver, startRouter, type Route, type Router } from './router';
 
 const layout = (content: Node): Node => el('main', { attrs: { tabindex: '-1' } }, content);
 const rutas: Route[] = [
@@ -87,5 +87,33 @@ describe('startRouter', () => {
     arrancar('/no-existe');
     expect(root.querySelector('h1')?.textContent).toBe('Página no encontrada');
     expect(root.querySelector('a')?.getAttribute('href')).toBe('/');
+  });
+});
+
+describe('navegar', () => {
+  it('agrega una entrada al historial por defecto', () => {
+    arrancar('/');
+    const antes = history.length;
+    navegar('/panel');
+    expect(location.pathname).toBe('/panel');
+    expect(history.length).toBe(antes + 1);
+    expect(root.querySelector('h1')?.textContent).toBe('Panel');
+  });
+
+  it('con reemplazar no agrega una entrada al historial', () => {
+    arrancar('/');
+    const antes = history.length;
+    navegar('/r/x', { reemplazar: true });
+    expect(location.pathname).toBe('/r/x');
+    expect(history.length).toBe(antes);
+    expect(root.querySelector('h1')?.textContent).toBe('Reserva x');
+  });
+
+  it('sin router arrancado no hace nada', () => {
+    arrancar('/');
+    router?.stop();
+    router = undefined;
+    navegar('/panel');
+    expect(location.pathname).toBe('/');
   });
 });

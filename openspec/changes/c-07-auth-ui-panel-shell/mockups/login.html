@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar · {brand} (mockup C-07)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+
+<p class="mock-note">Mockup C-07 · <strong>/login</strong> · cuatro estados apilados. Revisión del design system: 1.</p>
+
+<section class="mock-state" aria-label="Estado: inicial">
+  <span class="mock-state__label">1 · Inicial</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Ingresá a tu consultorio</h1>
+      <p class="muted">Con el email y la contraseña de tu cuenta.</p>
+      <form novalidate>
+        <div class="field">
+          <label for="l1-email">Email</label>
+          <input class="input" id="l1-email" name="email" type="email" autocomplete="email" inputmode="email">
+        </div>
+        <div class="field">
+          <label for="l1-pass">Contraseña</label>
+          <input class="input" id="l1-pass" name="password" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
+      </form>
+      <div class="auth-card__links">
+        <a href="recuperar.html">Olvidé mi contraseña</a>
+        <span class="muted">¿Todavía no tenés cuenta? <a href="registro.html">Registrá tu consultorio</a></span>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: enviando">
+  <span class="mock-state__label">2 · Enviando (botón ocupado, campos de solo lectura)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Ingresá a tu consultorio</h1>
+      <p class="muted">Con el email y la contraseña de tu cuenta.</p>
+      <form novalidate>
+        <div class="field">
+          <label for="l2-email">Email</label>
+          <input class="input" id="l2-email" type="email" value="ana@estudioperez.com.ar" readonly>
+        </div>
+        <div class="field">
+          <label for="l2-pass">Contraseña</label>
+          <input class="input" id="l2-pass" type="password" value="••••••••••••" readonly>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit" disabled aria-busy="true"><span class="spinner" aria-hidden="true"></span>Ingresando…</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: credenciales incorrectas">
+  <span class="mock-state__label">3 · Error 401 (la contraseña se vacía y recibe el foco)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Ingresá a tu consultorio</h1>
+      <form novalidate>
+        <div class="alert alert--danger" role="alert"><span class="alert__icon" aria-hidden="true">!</span><p><strong>No pudimos ingresar</strong>Email o contraseña incorrectos.</p></div>
+        <div class="field">
+          <label for="l3-email">Email</label>
+          <input class="input" id="l3-email" type="email" value="ana@estudioperez.com.ar">
+        </div>
+        <div class="field">
+          <label for="l3-pass">Contraseña</label>
+          <input class="input" id="l3-pass" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
+      </form>
+      <div class="auth-card__links">
+        <a href="recuperar.html">Olvidé mi contraseña</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="mock-state" aria-label="Estado: sesión vencida">
+  <span class="mock-state__label">4 · Llegó por sesión vencida (?volver=/panel/pacientes&amp;vencida=1)</span>
+  <div class="auth">
+    <a class="auth__brand" href="#"><img src="../../../../design-system/assets/logo.svg" alt="" data-brand-alt><span data-brand-name>Estudio Sonrisa</span></a>
+    <main class="card auth-card">
+      <h1>Ingresá a tu consultorio</h1>
+      <form novalidate>
+        <div class="alert alert--info" role="status"><span class="alert__icon" aria-hidden="true">i</span><p><strong>Tu sesión venció</strong>Ingresá de nuevo y te llevamos a donde estabas.</p></div>
+        <div class="field">
+          <label for="l4-email">Email</label>
+          <input class="input" id="l4-email" type="email" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="l4-pass">Contraseña</label>
+          <input class="input" id="l4-pass" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
+      </form>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>

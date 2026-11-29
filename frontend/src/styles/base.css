@@ -42,12 +42,7 @@ main:focus { outline: none; }
   padding: var(--space-6) var(--space-4);
 }
 .app-main--publico { max-width: var(--form-max); }
-.app-main--panel { max-width: var(--content-max); }
 
-.app-header--panel { padding-inline: var(--space-6); }
-@media (min-width: 48em) {
-  .app-main--panel { padding: var(--space-8) var(--space-6); }
-}
 
 h1 {
   font-size: var(--text-2xl);
