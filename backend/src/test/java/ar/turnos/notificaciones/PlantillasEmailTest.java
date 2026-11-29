@@ -53,6 +53,22 @@ class PlantillasEmailTest {
         assertThat(layout).isNotBlank().doesNotContain("<img src=\"http");
     }
 
+    /** C-12: las tres plantillas del turno muestran los datos y el link, en HTML y en texto. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = TipoNotificacion.class,
+            names = { "RESERVA_CONFIRMADA", "TURNO_CANCELADO", "TURNO_REPROGRAMADO" })
+    void plantillasDelTurnoMuestranDatosYLink(TipoNotificacion tipo) {
+        Map<String, Object> payload = Map.of("nombre", "Ana", "prestacion", "Consulta", "fecha", "martes 1 de diciembre",
+                "hora", "10:00", "direccion", "Calle Ficticia 123", "link", "https://app.example.test/t/abc");
+
+        ContenidoEmail c = plantillas.render(tipo, payload, "Consultorio Prueba");
+
+        for (String salida : new String[] { c.html(), c.texto() }) {
+            assertThat(salida).contains("Ana", "Consulta", "martes 1 de diciembre", "10:00", "https://app.example.test/t/abc",
+                    "Consultorio Prueba");
+        }
+    }
+
     @Test
     void tipoSinPlantillaFalla() {
         assertThatThrownBy(() -> plantillas.render(TipoNotificacion.OFERTA_TOMADA, Map.of(), null))

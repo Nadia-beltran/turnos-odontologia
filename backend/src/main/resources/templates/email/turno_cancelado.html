@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:replace="~{_layout.html :: encabezado}"></div>
+<p style="font-family: sans-serif;">Hola <span th:text="${nombre}">Nombre</span>, tu turno de <span th:text="${prestacion}">Consulta</span>
+    del <span th:text="${fecha}">martes 1 de diciembre</span> a las <span th:text="${hora}">10:00</span> fue cancelado.</p>
+<p style="font-family: sans-serif;">Si querés, podés reservar otro: <a th:href="${link}" th:text="${link}">Reservar un turno</a></p>
+<div th:replace="~{_layout.html :: pie}"></div>
+</body>
+</html>

@@ -105,6 +105,11 @@ El plan de implementación completo está en [CHANGES.md](CHANGES.md). Resumen:
 - Commits con Conventional Commits que referencian la ficha: `feat(C-05): outbox de emails`, `fix(C-12): …`.
 - NUNCA agregar líneas de co-autoría de IA (`Co-Authored-By`) en commits ni en PR.
 
+**Entorno local y tests** (máquina Windows de m1)
+- NUNCA intentar levantar Docker ni pedir que se configure WSL o `sudo` → en local no se usa Docker: la app corre contra el PostgreSQL nativo de Windows.
+- En local, verificar con `./gradlew test` en `backend/`: corre los tests unitarios y omite los de Testcontainers (`@Testcontainers(disabledWithoutDocker = true)`). Los tests de integración los valida solo el CI de GitHub Actions (`backend.yml`) al abrir el PR; el handoff y el PR dicen que no corrieron en local.
+- Si el wrapper de Gradle falla por certificado SSL, usar `JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT -Djavax.net.ssl.trustStore=NUL"`.
+
 ---
 
 ## Flujo de Trabajo

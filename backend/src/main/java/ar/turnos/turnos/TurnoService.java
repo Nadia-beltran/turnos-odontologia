@@ -3,19 +3,30 @@ package ar.turnos.turnos;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.turnos.auditoria.AuditService;
+import ar.turnos.consultorio.Consultorio;
+import ar.turnos.consultorio.ConsultorioRepository;
 import ar.turnos.consultorio.Prestacion;
 import ar.turnos.consultorio.PrestacionRepository;
 import ar.turnos.consultorio.Sillon;
+import ar.turnos.notificaciones.NotificacionService;
+import ar.turnos.notificaciones.TipoNotificacion;
+import ar.turnos.pacientes.Paciente;
 import ar.turnos.pacientes.PacienteService;
 import ar.turnos.shared.persistence.Restricciones;
 import jakarta.persistence.EntityManager;
@@ -48,10 +59,18 @@ public class TurnoService {
     private final AuditService auditoria;
     private final ApplicationEventPublisher eventos;
     private final Clock clock;
+    private final ConsultorioRepository consultorios;
+    private final NotificacionService notificaciones;
+    private final String baseUrl;
+
+    private static final Locale ES_AR = Locale.forLanguageTag("es-AR");
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", ES_AR);
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm", ES_AR);
 
     TurnoService(TurnoRepository turnos, PacienteService pacientes, PrestacionRepository prestaciones,
             TokenService tokens, AuditService auditoria, ApplicationEventPublisher eventos,
-            Clock clock) {
+            Clock clock, ConsultorioRepository consultorios, NotificacionService notificaciones,
+            @Value("${app.base-url}") String baseUrl) {
         this.turnos = turnos;
         this.pacientes = pacientes;
         this.prestaciones = prestaciones;
@@ -59,6 +78,9 @@ public class TurnoService {
         this.auditoria = auditoria;
         this.eventos = eventos;
         this.clock = clock;
+        this.consultorios = consultorios;
+        this.notificaciones = notificaciones;
+        this.baseUrl = baseUrl;
     }
 
     /**
@@ -72,6 +94,8 @@ public class TurnoService {
         Prestacion prestacion = prestaciones.findById(prestacionId).orElseThrow(PrestacionNoEncontradaException::new);
         Turno t = insertar(pacienteId, prestacion, inicio, origen, esSobreturno, null);
         auditoria.registrar("TURNO_CREADO", "turno", t.getId(), Map.of("origen", origen, "esSobreturno", esSobreturno));
+        String token = tokens.emitir(t.getId());
+        encolarEmail(TipoNotificacion.RESERVA_CONFIRMADA, t, prestacion, "/t/" + token);
         return t;
     }
 
@@ -99,6 +123,8 @@ public class TurnoService {
         t.cancelar(quien, clock.instant());
         auditoria.registrar("TURNO_CANCELADO", "turno", t.getId(), Map.of("estadoPrevio", previo, "canceladoPor", quien));
         eventos.publishEvent(TurnoLiberado.de(t));
+        Prestacion prestacion = prestaciones.findById(t.getPrestacionId()).orElseThrow(PrestacionNoEncontradaException::new);
+        encolarEmail(TipoNotificacion.TURNO_CANCELADO, t, prestacion, "/c/" + consultorio(t).getSlug());
         return t;
     }
 
@@ -139,7 +165,29 @@ public class TurnoService {
         auditoria.registrar("TURNO_REPROGRAMADO", "turno", original.getId(),
                 Map.of("estadoPrevio", previo, "turnoNuevoId", nuevo.getId()));
         eventos.publishEvent(TurnoLiberado.de(original));
+        encolarEmail(TipoNotificacion.TURNO_REPROGRAMADO, nuevo, prestacion, "/t/" + token);
         return new Reprogramacion(nuevo, token);
+    }
+
+    /** Email al paciente en el outbox, en esta transacción (RN-NO-01). Fecha y hora en la zona del consultorio; sin DNI. */
+    private void encolarEmail(TipoNotificacion tipo, Turno t, Prestacion prestacion, String ruta) {
+        Consultorio c = consultorio(t);
+        Paciente p = pacientes.obtener(t.getPacienteId());
+        ZonedDateTime inicio = t.getInicio().atZone(ZoneId.of(c.getZonaHoraria()));
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("nombre", p.getNombre());
+        payload.put("prestacion", prestacion.getNombre());
+        payload.put("fecha", FECHA.format(inicio));
+        payload.put("hora", HORA.format(inicio));
+        payload.put("link", baseUrl + ruta);
+        if (c.getDireccion() != null) {
+            payload.put("direccion", c.getDireccion());
+        }
+        notificaciones.encolar(tipo, p.getEmail(), payload, null);
+    }
+
+    private Consultorio consultorio(Turno t) {
+        return consultorios.findById(t.getConsultorioId()).orElseThrow();
     }
 
     private Turno cargar(UUID id) {

@@ -22,7 +22,7 @@ class TokenServiceIntegrationTest extends AbstractTurnosTest {
     }
 
     private String emitir(Turno t) {
-        return enA(() -> tokens.emitir(t.getId()));
+        return tokenNuevo(a, t.getId());
     }
 
     private Motivo motivoAlResolver(String token) {
@@ -39,11 +39,11 @@ class TokenServiceIntegrationTest extends AbstractTurnosTest {
         Turno t = crear(a, "13:00", false);
         String token = emitir(t);
 
-        assertThat(jdbc.queryForObject("select token_hash from token_gestion where turno_id = ?", String.class, t.getId()))
+        assertThat(jdbc.queryForObject("select token_hash from token_gestion where turno_id = ? and revocado_at is null", String.class, t.getId()))
                 .isEqualTo(TokenCuentaService.hash(token)).matches("[0-9a-f]{64}");
-        assertThat(jdbc.queryForObject("select token_gestion::text from token_gestion where turno_id = ?", String.class, t.getId()))
+        assertThat(jdbc.queryForObject("select token_gestion::text from token_gestion where turno_id = ? and revocado_at is null", String.class, t.getId()))
                 .doesNotContain(token);
-        assertThat(jdbc.queryForObject("select expira_at from token_gestion where turno_id = ?", Timestamp.class, t.getId()).toInstant())
+        assertThat(jdbc.queryForObject("select expira_at from token_gestion where turno_id = ? and revocado_at is null", Timestamp.class, t.getId()).toInstant())
                 .isEqualTo(z("13:00"));
     }
 
@@ -57,9 +57,8 @@ class TokenServiceIntegrationTest extends AbstractTurnosTest {
 
     @Test
     void segundoTokenSeRechazaConUnoVigenteYSeAceptaTrasRevocar() {
-        Turno t = crear(a, "13:00", false);
-        emitir(t);
-        assertThatThrownBy(() -> emitir(t)).isInstanceOf(TokenVigenteExistenteException.class);
+        Turno t = crear(a, "13:00", false); // el alta ya emite el primero (C-12)
+        assertThatThrownBy(() -> enA(() -> tokens.emitir(t.getId()))).isInstanceOf(TokenVigenteExistenteException.class);
         assertThat(jdbc.queryForObject("select count(*) from token_gestion where turno_id = ? and revocado_at is null",
                 Integer.class, t.getId())).isEqualTo(1);
 
@@ -67,7 +66,7 @@ class TokenServiceIntegrationTest extends AbstractTurnosTest {
             tokens.revocar(t.getId());
             return null;
         });
-        emitir(t);
+        enA(() -> tokens.emitir(t.getId()));
         assertThat(jdbc.queryForObject("select count(*) from token_gestion where turno_id = ?", Integer.class, t.getId())).isEqualTo(2);
     }
 
@@ -102,14 +101,7 @@ class TokenServiceIntegrationTest extends AbstractTurnosTest {
 
     @Test
     void revocarSinTokenVigenteNoCambiaNada() {
-        Turno t = crear(a, "13:00", false);
-        enA(() -> {
-            tokens.revocar(t.getId());
-            return null;
-        });
-        assertThat(jdbc.queryForObject("select count(*) from token_gestion where turno_id = ?", Integer.class, t.getId())).isZero();
-
-        emitir(t);
+        Turno t = crear(a, "13:00", false); // trae el token del alta (C-12)
         enA(() -> {
             tokens.revocar(t.getId());
             return null;

@@ -79,6 +79,14 @@ abstract class AbstractTurnosTest extends AbstractTenantIsolationTest {
         return TenantContext.ejecutarCon(c.consultorio(), () -> turnos.crear(paciente, prestacion, inicio, OrigenTurno.CONSULTORIO, sobreturno));
     }
 
+    /** Desde C-12 el alta ya emite un token que no devuelve: lo revoca y emite otro para tenerlo en claro. */
+    protected String tokenNuevo(Clinica c, UUID turno) {
+        return TenantContext.ejecutarCon(c.consultorio(), () -> {
+            tokens.revocar(turno);
+            return tokens.emitir(turno);
+        });
+    }
+
     protected String estado(UUID turno) {
         return jdbc.queryForObject("select estado from turno where id = ?", String.class, turno);
     }

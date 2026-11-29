@@ -21,8 +21,6 @@ class TokenGestionAislamientoIntegrationTest extends AbstractTurnosTest {
     void listadoPropio() {
         Turno ta = crear(a, "10:00", false);
         Turno tb = crear(b, "10:00", false);
-        TenantContext.ejecutarCon(a.consultorio(), () -> tokens.emitir(ta.getId()));
-        TenantContext.ejecutarCon(b.consultorio(), () -> tokens.emitir(tb.getId()));
 
         List<TokenGestion> vistos = comoConsultorio(a.consultorio(), this::listar);
         assertThat(vistos).extracting(TokenGestion::getTurnoId).contains(ta.getId()).doesNotContain(tb.getId());
@@ -32,7 +30,6 @@ class TokenGestionAislamientoIntegrationTest extends AbstractTurnosTest {
     @Test
     void revocacionAjenaFallaComoTurnoInexistenteYElTokenDeBSigueVigente() {
         Turno tb = crear(b, "10:00", false);
-        TenantContext.ejecutarCon(b.consultorio(), () -> tokens.emitir(tb.getId()));
 
         assertThatThrownBy(() -> TenantContext.ejecutarCon(a.consultorio(), () -> tokens.revocar(tb.getId())))
                 .isInstanceOf(TurnoNoEncontradoException.class);

@@ -42,7 +42,7 @@ class ReprogramacionIntegrationTest extends AbstractTurnosTest {
     void reprogramacionExitosaRotaElTokenYAvisaPorElHorarioOriginal() {
         reloj.fijar(z("08:00"));
         Turno original = confirmadoConToken("10:00");
-        String tokenViejo = enA(() -> tokens.emitir(original.getId()));
+        String tokenViejo = tokenNuevo(a, original.getId());
 
         Reprogramacion r = enA(() -> turnos.reprogramar(original.getId(), MANANA_15));
 
@@ -71,7 +71,7 @@ class ReprogramacionIntegrationTest extends AbstractTurnosTest {
     void horarioNuevoOcupadoDejaTodoIntactoYSinAviso() {
         reloj.fijar(z("08:00"));
         Turno original = confirmadoConToken("10:00");
-        String token = enA(() -> tokens.emitir(original.getId()));
+        String token = tokenNuevo(a, original.getId());
         UUID otro = paciente(a.consultorio(), "22222222");
         crear(a, otro, a.consulta(), MANANA_15, false);
         int antes = turnosDe(a.consultorio());

@@ -1,0 +1,5 @@
+Hola [(${nombre})], tu turno de [(${prestacion})] del [(${fecha})] a las [(${hora})] fue cancelado.
+
+Si querés, podés reservar otro: [(${link})]
+
+[(${consultorio})] vía [(${marca})] · herramienta de turnos
