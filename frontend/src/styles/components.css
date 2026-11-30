@@ -372,3 +372,9 @@ button.evento:hover { box-shadow: var(--shadow-md); z-index: 3; }
 .ficha__head h2 { margin: 0; }
 .ficha .card__head h3 { margin: 0; }
 @media (min-width: 1024px) { .ficha { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+
+/* Reportes (C-22): indicadores `kpi` del design-system y filtro de período. */
+.kpis { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.kpi { display: grid; gap: var(--space-1); }
+.kpi__value { font-size: var(--text-3xl); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.periodo { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }

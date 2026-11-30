@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C-22: Reportes y auditoría</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="../../../../frontend/src/styles/base.css">
+<link rel="stylesheet" href="../../../../frontend/src/styles/components.css">
+<style>
+  body { padding: var(--space-4); background: var(--surface-page, #fafafa); }
+  main { max-width: 1040px; margin: 0 auto; }
+  .kpi { display: grid; gap: var(--space-1); }
+  .kpi__value { font-size: var(--text-3xl); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+  .kpis { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .periodo { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
+  .periodo__head { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; align-items: center; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .small { font-size: var(--text-sm); } .muted { color: var(--text-secondary); }
+  section { margin-top: var(--space-6); }
+</style>
+</head>
+<body>
+<main class="stack">
+  <div class="periodo__head">
+    <h1 style="margin:0">Reportes</h1>
+    <button class="btn btn--secondary" type="button">Descargar exportación (.zip)</button>
+  </div>
+
+  <form class="periodo" aria-label="Período">
+    <div class="field"><label for="desde">Desde</label><input class="input" id="desde" type="date" value="2026-11-01"></div>
+    <div class="field"><label for="hasta">Hasta</label><input class="input" id="hasta" type="date" value="2026-11-30"></div>
+    <button class="btn btn--primary" type="submit">Aplicar</button>
+  </form>
+
+  <section class="card" aria-labelledby="h-ind">
+    <p class="label-caption" id="h-ind">Indicadores · 01/11/2026 a 30/11/2026</p>
+    <div class="kpis">
+      <div class="kpi"><span class="kpi__value">8 %</span><span class="small muted">tasa de ausentismo</span></div>
+      <div class="kpi"><span class="kpi__value">46</span><span class="small muted">atendidos</span></div>
+      <div class="kpi"><span class="kpi__value">4</span><span class="small muted">ausentes</span></div>
+      <div class="kpi"><span class="kpi__value">11</span><span class="small muted">horarios liberados</span></div>
+      <div class="kpi"><span class="kpi__value">7</span><span class="small muted">recuperados por lista de espera</span></div>
+    </div>
+    <p class="small muted" style="margin-top:var(--space-4)">Cancelados: paciente 9 · consultorio 2 · sistema 1. La tasa cuenta solo turnos ya vencidos; si no hubo ninguno se muestra «Sin datos».</p>
+  </section>
+
+  <section aria-labelledby="h-aud">
+    <h2 id="h-aud">Auditoría</h2>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">Registro de auditoría del período</caption>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Actor</th><th scope="col">Acción</th><th scope="col">Entidad</th><th scope="col">IP</th></tr></thead>
+        <tbody>
+          <tr><td class="tabular">27/11 10:42</td><td>ana@consultorio.test</td><td>TURNO_ASISTENCIA</td><td>turno</td><td class="tabular">190.12.4.8</td></tr>
+          <tr><td class="tabular">27/11 09:15</td><td>Paciente (link)</td><td>TURNO_CANCELADO</td><td>turno</td><td class="muted">—</td></tr>
+          <tr><td class="tabular">26/11 18:03</td><td class="muted">Sistema</td><td>OFERTA_EXPIRADA</td><td>oferta</td><td class="muted">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="label-caption">Estados alternativos</p>
+    <div class="stack">
+      <div class="empty-state"><h4>Sin registros en este período</h4><p class="small muted">Probá con un rango de fechas más amplio.</p></div>
+      <div class="alert alert--danger" role="alert"><span class="alert__icon" aria-hidden="true">!</span><p><strong>Revisá el período</strong>La fecha «desde» no puede ser posterior a «hasta».</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
