@@ -459,6 +459,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `POST .../confirmar`, `.../cancelar` y `.../reprogramar` (RN-TU-03, RN-TU-05 a RN-TU-07, RN-EX-01).
   - Rotación de token al reprogramar.
   - Programación y descarte de recordatorios (RN-NO-02, DD-12).
+  - Migración `V10__recordatorios.sql` (reservada): `notificacion.turno_id` con FK compuesta y estado `DESCARTADA`.
   - Tests: borde de 24 h con zona horaria, idempotencia, token revocado o vencido.
 - **Dependencias**: `C-12`
 - **Governance**: ALTO

@@ -76,11 +76,11 @@ public class TokenService {
         TokenGestion t = TenantContext.comoSistema(() -> tokens.findByTokenHash(TokenCuentaService.hash(token)))
                 .orElseThrow(() -> new TokenGestionInvalidoException(TokenGestionInvalidoException.Motivo.INEXISTENTE));
         if (t.getRevocadoAt() != null) {
-            throw new TokenGestionInvalidoException(TokenGestionInvalidoException.Motivo.REVOCADO);
+            throw new TokenGestionInvalidoException(TokenGestionInvalidoException.Motivo.REVOCADO, t.getConsultorioId());
         }
         Instant ahora = clock.instant();
         if (!ahora.isBefore(t.getExpiraAt())) {
-            throw new TokenGestionInvalidoException(TokenGestionInvalidoException.Motivo.VENCIDO);
+            throw new TokenGestionInvalidoException(TokenGestionInvalidoException.Motivo.VENCIDO, t.getConsultorioId());
         }
         return new TokenResuelto(t.getTurnoId(), t.getConsultorioId());
     }
