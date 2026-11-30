@@ -15,11 +15,11 @@ public final class Restricciones {
     private Restricciones() {
     }
 
-    /** {@code true} si la causa es la restricción {@code nombre} con ese SQLState (PostgreSQL cita el nombre en el mensaje). */
+    /** {@code true} si la causa es la restricción {@code nombre} con ese SQLState (el nombre va citado en el mensaje, con comillas distintas según el idioma del servidor). */
     public static boolean viola(DataIntegrityViolationException e, String sqlState, String nombre) {
         for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
             if (t instanceof SQLException sql && sqlState.equals(sql.getSQLState())
-                    && sql.getMessage() != null && sql.getMessage().contains("\"" + nombre + "\"")) {
+                    && sql.getMessage() != null && sql.getMessage().contains(nombre)) {
                 return true;
             }
         }
