@@ -1,0 +1,11 @@
+Hola [(${nombre})], te recordamos tu turno.
+
+[(${prestacion})]
+[(${fecha})] a las [(${hora})]
+[# th:if="${direccion != null}"][(${direccion})]
+[/]
+Para confirmarlo, cancelarlo o cambiarlo: [(${link})]
+
+Podés cancelar o reprogramar hasta el [(${limiteFecha})] a las [(${limiteHora})].
+
+[(${consultorio})] vía [(${marca})] · herramienta de turnos

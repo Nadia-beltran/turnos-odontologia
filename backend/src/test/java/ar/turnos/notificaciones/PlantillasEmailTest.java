@@ -24,11 +24,12 @@ class PlantillasEmailTest {
     }
 
     @Test
-    void inyectaConsultorioMarcaYBaseUrl() {
+    void inyectaConsultorioYMarca() {
+        // La plantilla de prueba que mostraba baseUrl era un reemplazo de C-05 y se retiró con la real (C-15).
         ContenidoEmail c = plantillas.render(TipoNotificacion.RECORDATORIO, Map.of("nombre", "Luis"), "Consultorio Prueba");
 
-        assertThat(c.html()).contains("Consultorio Prueba vía Estudio Sonrisa").contains("https://app.example.test");
-        assertThat(c.texto()).contains("Consultorio Prueba vía Estudio Sonrisa").contains("https://app.example.test");
+        assertThat(c.html()).contains("Consultorio Prueba vía Estudio Sonrisa");
+        assertThat(c.texto()).contains("Consultorio Prueba vía Estudio Sonrisa");
     }
 
     @Test
@@ -67,6 +68,24 @@ class PlantillasEmailTest {
             assertThat(salida).contains("Ana", "Consulta", "martes 1 de diciembre", "10:00", "https://app.example.test/t/abc",
                     "Consultorio Prueba");
         }
+    }
+
+    /** C-15: el recordatorio muestra los datos, el link y hasta cuándo se puede cancelar, sin imágenes remotas. */
+    @Test
+    void elRecordatorioMuestraDatosLinkYLimiteDeCancelacion() {
+        Map<String, Object> payload = Map.of("nombre", "Ana", "prestacion", "Consulta", "fecha", "martes 1 de diciembre",
+                "hora", "10:00", "direccion", "Calle Ficticia 123", "link", "https://app.example.test/t/abc",
+                "limiteFecha", "lunes 30 de noviembre", "limiteHora", "10:00");
+
+        ContenidoEmail c = plantillas.render(TipoNotificacion.RECORDATORIO, payload, "Consultorio Prueba");
+
+        for (String salida : new String[] { c.html(), c.texto() }) {
+            assertThat(salida).contains("Ana", "Consulta", "martes 1 de diciembre", "10:00", "Calle Ficticia 123",
+                    "https://app.example.test/t/abc", "lunes 30 de noviembre", "Consultorio Prueba");
+        }
+        assertThat(c.texto()).contains("hasta el lunes 30 de noviembre a las 10:00");
+        assertThat(c.html()).doesNotContain("<img src=\"http");
+        assertThat(plantillas.existen(TipoNotificacion.RECORDATORIO)).isTrue();
     }
 
     /** C-17: oferta e inscripción de lista de espera muestran sus datos y el link de baja, sin DNI. */

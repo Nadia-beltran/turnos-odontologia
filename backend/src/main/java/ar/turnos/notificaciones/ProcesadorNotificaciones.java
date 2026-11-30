@@ -66,6 +66,7 @@ public class ProcesadorNotificaciones implements TareaPeriodica {
     private final JdbcTemplate jdbc;
     private final PlantillasEmail plantillas;
     private final EnviadorEmail enviador;
+    private final VerificadorTurno verificador;
     private final JsonMapper json;
     private final Clock clock;
     private final String marca;
@@ -74,13 +75,15 @@ public class ProcesadorNotificaciones implements TareaPeriodica {
     private volatile LocalDate diaDelAvisoDeCuota;
 
     public ProcesadorNotificaciones(PlatformTransactionManager txManager, JdbcTemplate jdbc, PlantillasEmail plantillas,
-            EnviadorEmail enviador, JsonMapper json, Clock clock, @Value("${app.brand-name}") String marca,
+            EnviadorEmail enviador, VerificadorTurno verificador, JsonMapper json, Clock clock,
+            @Value("${app.brand-name}") String marca,
             @Value("${app.mail.lote}") int lote,
             @Value("${app.mail.daily-quota}") int cuota) {
         this.tx = new TransactionTemplate(txManager);
         this.jdbc = jdbc;
         this.plantillas = plantillas;
         this.enviador = enviador;
+        this.verificador = verificador;
         this.json = json;
         this.clock = clock;
         this.marca = marca;
@@ -144,6 +147,12 @@ public class ProcesadorNotificaciones implements TareaPeriodica {
 
     /** @return si el email salió; un fallo no corta el lote (design D5) */
     private boolean enviar(Notificacion n, String consultorio, String emailContacto, Instant ahora) {
+        boolean deTurno = n.getTipo() == TipoNotificacion.RECORDATORIO && n.getTurnoId() != null;
+        if (deTurno && !verificador.activo(n.getTurnoId(), ahora)) {
+            n.descartar();
+            log.info("Recordatorio descartado, el turno ya no está activo: id={}", n.getId());
+            return false;
+        }
         try {
             Map<String, Object> payload = json.readValue(n.getPayload(), MAPA);
             ContenidoEmail c = plantillas.render(n.getTipo(), payload, consultorio);
@@ -155,6 +164,9 @@ public class ProcesadorNotificaciones implements TareaPeriodica {
             return false;
         }
         n.marcarEnviada(ahora);
+        if (deTurno) {
+            verificador.marcarRecordatorioEnviado(n.getTurnoId(), ahora);
+        }
         log.info("Notificación enviada: id={}", n.getId());
         return true;
     }

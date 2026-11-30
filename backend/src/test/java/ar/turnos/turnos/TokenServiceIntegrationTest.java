@@ -2,6 +2,7 @@ package ar.turnos.turnos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -78,6 +79,33 @@ class TokenServiceIntegrationTest extends AbstractTurnosTest {
 
         assertThat(TenantContext.actual()).isEmpty();
         assertThat(tokens.resolver(token)).isEqualTo(new TokenResuelto(t.getId(), a.consultorio()));
+    }
+
+    private TokenGestionInvalidoException rechazoAlResolver(String token) {
+        return catchThrowableOfType(TokenGestionInvalidoException.class, () -> tokens.resolver(token));
+    }
+
+    /** C-15 D2: el rechazo identifica el consultorio para poder mostrar su contacto. */
+    @Test
+    void elRechazoPorRevocadoOVencidoIdentificaElConsultorio() {
+        Turno t = crear(a, "13:00", false);
+        reloj.fijar(z("12:00"));
+        String revocado = emitir(t);
+        String vigente = emitir(t); // revoca el anterior
+        assertThat(rechazoAlResolver(revocado).getMotivo()).isEqualTo(Motivo.REVOCADO);
+        assertThat(rechazoAlResolver(revocado).getConsultorioId()).isEqualTo(a.consultorio());
+
+        reloj.fijar(z("13:00")); // exactamente el inicio: vence
+        assertThat(rechazoAlResolver(vigente).getMotivo()).isEqualTo(Motivo.VENCIDO);
+        assertThat(rechazoAlResolver(vigente).getConsultorioId()).isEqualTo(a.consultorio());
+    }
+
+    @Test
+    void elRechazoPorInexistenteNoLlevaConsultorio() {
+        TokenGestionInvalidoException e = rechazoAlResolver("token-que-no-existe");
+
+        assertThat(e.getMotivo()).isEqualTo(Motivo.INEXISTENTE);
+        assertThat(e.getConsultorioId()).isNull();
     }
 
     @Test
