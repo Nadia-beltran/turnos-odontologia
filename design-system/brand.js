@@ -19,7 +19,7 @@
       el.textContent = BRAND_TAGLINE;
     });
     document.querySelectorAll("[data-brand-alt]").forEach(function (el) {
-      el.setAttribute("alt", BRAND_NAME + " (logo provisorio)");
+      el.setAttribute("alt", BRAND_NAME);
     });
     if (document.title.indexOf("{brand}") !== -1) {
       document.title = document.title.replace("{brand}", BRAND_NAME);
