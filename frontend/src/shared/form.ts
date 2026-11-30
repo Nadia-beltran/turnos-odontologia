@@ -5,7 +5,7 @@ import { el } from './dom';
 export interface CampoOpciones {
   name: string;
   label: string;
-  type?: 'text' | 'email' | 'password' | 'tel' | 'number' | 'datetime-local';
+  type?: 'text' | 'email' | 'password' | 'tel' | 'number' | 'datetime-local' | 'date' | 'time' | 'search';
   autocomplete?: string;
   hint?: string;
   maxlength?: number;
