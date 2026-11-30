@@ -8,6 +8,7 @@ import { navegar, type Route } from '../../router';
 import { paginaAuth, sinLayout } from '../auth/comun';
 import { pantallaAgenda } from './agenda';
 import { pantallaConfiguracion } from './configuracion';
+import { pantallaListaEspera } from './lista-espera';
 import { pantallaPacientes } from './pacientes';
 import { pantallaReportes } from './reportes';
 
@@ -42,6 +43,7 @@ export const SECCIONES: Seccion[] = [
     titulo: 'Lista de espera',
     roles: ['ODONTOLOGO', 'RECEPCION'],
     icono: [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M12 7v5l3 2' }]],
+    render: pantallaListaEspera,
   },
   { slug: 'reportes', titulo: 'Reportes', roles: ['ODONTOLOGO'], icono: [['path', { d: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }]], render: pantallaReportes },
   {

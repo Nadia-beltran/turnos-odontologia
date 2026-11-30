@@ -10,7 +10,8 @@ import type { Franja } from '../configuracion/horarios';
 import type { Prestacion } from '../configuracion/prestaciones';
 import { abrirDetalle, type Resultado } from './detalle';
 import { hoyEn, lunesDe, sumarDias, tituloDia, tituloSemana } from './fechas';
-import { grilla } from './grilla';
+import { grilla, type OfertaGrilla } from './grilla';
+import { aLocal, type ListaEspera } from '../lista-espera/tipos';
 import { abrirNuevoTurno } from './nuevo-turno';
 import { nombreCompleto, type TurnoAgenda } from './tipos';
 
@@ -21,6 +22,8 @@ interface Base {
   horarios: Franja[];
   prestaciones: Prestacion[];
   bloqueos: Bloqueo[];
+  /** Horarios liberados y ofrecidos a la lista de espera (C-18), en hora del consultorio. */
+  ofertas: OfertaGrilla[];
 }
 
 const ZONA_POR_DEFECTO = 'America/Argentina/Buenos_Aires';
@@ -47,8 +50,18 @@ export function pantallaAgenda(_usuario: UsuarioActual): HTMLElement {
       api<Prestacion[]>('/api/prestaciones'),
       // shortcut: GET /api/bloqueos no filtra por rango; se piden todos una vez y se recortan por día en la grilla.
       api<Bloqueo[]>('/api/bloqueos'),
+      // Si la lista de espera no responde, la agenda se ve igual, sin las ofertas.
+      // shortcut: se leen al abrir la agenda; no se actualizan solas (sin tiempo real en v1).
+      api<ListaEspera>('/api/lista-espera').then((l) => l.ofertas.filter((o) => o.estado === 'ABIERTA'), () => []),
     ]).then(
-      ([zona, horarios, prestaciones, bloqueos]) => agenda(contenido, nuevo, { zona, horarios, prestaciones, bloqueos }),
+      ([zona, horarios, prestaciones, bloqueos, abiertas]) =>
+        agenda(contenido, nuevo, {
+          zona,
+          horarios,
+          prestaciones,
+          bloqueos,
+          ofertas: abiertas.map((o) => ({ inicio: aLocal(o.inicio, zona), fin: aLocal(o.fin, zona), prestacion: o.prestacion, envios: o.envios })),
+        }),
       (e: unknown) => mount(contenido, errorAlCargar('la agenda', e, cargar)),
     );
   };
@@ -122,6 +135,7 @@ function agenda(contenido: HTMLElement, nuevo: HTMLButtonElement, base: Base): v
             dias,
             turnos,
             bloqueos: base.bloqueos,
+            ofertas: base.ofertas,
             horarios: base.horarios,
             hoy,
             alAbrir: (t) => abrirDetalle(t, alCambiar),
@@ -171,6 +185,7 @@ function leyenda(): HTMLElement {
     ['ausente', 'Ausente'],
     ['pendiente', 'Pendiente de registrar'],
     ['sobreturno', 'Sobreturno'],
+    ['oferta', 'Liberado y ofrecido'],
     ['bloqueo', 'Bloqueo o feriado'],
     ['fuera', 'Fuera de horario'],
   ];

@@ -54,10 +54,19 @@ export function fueraDeAtencion(franjas: readonly Franja[], [desde, hasta]: Tram
 
 const TIPO_BLOQUEO: Record<string, string> = { FERIADO: 'Feriado', VACACIONES: 'Vacaciones', OTRO: 'Bloqueado' };
 
+/** Oferta abierta de la lista de espera, con inicio y fin en hora local ("2026-12-04T16:00"). */
+export interface OfertaGrilla {
+  inicio: string;
+  fin: string;
+  prestacion: string;
+  envios: number;
+}
+
 export interface DatosGrilla {
   dias: readonly string[];
   turnos: readonly TurnoAgenda[];
   bloqueos: readonly Bloqueo[];
+  ofertas?: readonly OfertaGrilla[];
   horarios: readonly Franja[];
   hoy: string;
   alAbrir: (t: TurnoAgenda) => void;
@@ -139,8 +148,34 @@ export function grilla(d: DatosGrilla): HTMLElement {
       };
     });
 
+    // Horario liberado y ofrecido a la lista de espera (design system: .evento--oferta).
+    const ofertas = (d.ofertas ?? [])
+      .filter((o) => o.inicio.slice(0, 10) === dia)
+      .map((o) => {
+        const a = minutosDe(o.inicio);
+        const z = o.fin.slice(0, 10) === dia ? minutosDe(o.fin) : 24 * 60;
+        const h = Math.max(((z - a) / 60) * PX_HORA - 2, MIN_ALTO);
+        const texto = `${horaDe(o.inicio)} · ${o.prestacion} · avisado a ${o.envios}`;
+        return {
+          ini: a,
+          nodo: el(
+            'div',
+            {
+              attrs: {
+                class: `evento evento--oferta${h < 44 ? ' evento--corto' : ''}`,
+                style: `top:${((a - desde) / 60) * PX_HORA}px;height:${h}px`,
+                role: 'note',
+                'aria-label': `Liberado y ofrecido a la lista de espera: ${texto}`,
+              },
+            },
+            el('strong', { text: 'Liberado · ofrecido' }),
+            el('span', { text: texto }),
+          ),
+        };
+      });
+
     // Orden del DOM = orden temporal, para el teclado y los lectores de pantalla.
-    const eventos = [...bloqueos, ...turnos].sort((x, y) => x.ini - y.ini).map((e) => e.nodo);
+    const eventos = [...bloqueos, ...ofertas, ...turnos].sort((x, y) => x.ini - y.ini).map((e) => e.nodo);
     const cabecera = conCabecera
       ? el(
           'button',

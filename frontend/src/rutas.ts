@@ -9,6 +9,7 @@ import { paginaRecuperar } from './pages/auth/recuperar';
 import { sinLayout } from './pages/auth/comun';
 import { paginaReserva } from './pages/publico/reserva';
 import { paginaTurno } from './pages/publico/turno';
+import { rutasListaEspera } from './pages/publico/lista-espera';
 import { rutasPanel } from './pages/panel/shell';
 import { rutasAdmin } from './pages/admin/admin';
 
@@ -36,6 +37,7 @@ export const rutas: Route[] = [
   { path: '/recuperar', layout: sinLayout, render: paginaRecuperar },
   { path: '/c/:slug', layout: sinLayout, render: paginaReserva },
   { path: '/t/:token', layout: sinLayout, render: paginaTurno },
+  ...rutasListaEspera,
   ...rutasPanel,
   ...rutasAdmin,
 ];
