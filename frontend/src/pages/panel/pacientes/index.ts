@@ -8,16 +8,19 @@ import { chipEstado } from '../agenda/detalle';
 import { fechaDe, fechaHoraCorta } from '../agenda/fechas';
 import { cargando, errorAlCargar } from '../agenda/index';
 import { nombreCompleto, type FichaPaciente, type Paciente } from '../agenda/tipos';
+import { fichaClinica } from './ficha';
 import { formularioPaciente } from './formulario';
 
-export function pantallaPacientes(_usuario: UsuarioActual): HTMLElement {
+export function pantallaPacientes(usuario: UsuarioActual): HTMLElement {
   const contenido = el('div');
   const nuevo = el('button', { attrs: { class: 'btn btn--primary', type: 'button' }, text: '+ Paciente nuevo' });
   const raiz = el('section', {}, el('div', { attrs: { class: 'page-head' } }, el('h1', { text: 'Pacientes' }), nuevo), contenido);
 
   const ponerUrl = (clave: 'q' | 'id' | null, valor = ''): void => {
     const url = new URL(location.href);
-    url.search = clave ? `?${clave}=${encodeURIComponent(valor)}` : '';
+    // La ficha clínica abierta (C-20) sigue abierta si se vuelve a mostrar el mismo paciente.
+    const clinica = clave === 'id' && url.searchParams.get('id') === valor && url.searchParams.get('clinica') === '1';
+    url.search = clave ? `?${clave}=${encodeURIComponent(valor)}${clinica ? '&clinica=1' : ''}` : '';
     history.replaceState(history.state, '', url.pathname + url.search);
   };
 
@@ -30,7 +33,7 @@ export function pantallaPacientes(_usuario: UsuarioActual): HTMLElement {
   const verFicha = (id: string, aviso?: HTMLElement): void => {
     ponerUrl('id', id);
     nuevo.hidden = true;
-    mount(contenido, ficha(id, () => verBusqueda(), aviso));
+    mount(contenido, ficha(id, usuario, () => verBusqueda(), aviso));
   };
 
   nuevo.addEventListener('click', () => {
@@ -139,13 +142,21 @@ function tabla(lista: Paciente[], texto: string, abrir: (id: string) => void): H
   );
 }
 
-function ficha(id: string, volver: () => void, aviso?: HTMLElement): HTMLElement {
+function ficha(id: string, usuario: UsuarioActual, volver: () => void, aviso?: HTMLElement): HTMLElement {
   const raiz = el('div', { attrs: { class: 'stack pacientes' } });
   const atras = el('button', { attrs: { class: 'btn btn--ghost btn--sm volver', type: 'button' }, text: '‹ Volver a la búsqueda', on: { click: volver } });
   const cargar = (avisoNuevo?: HTMLElement): void => {
     mount(raiz, atras, cargando('la ficha'));
     api<FichaPaciente>(`/api/pacientes/${encodeURIComponent(id)}`).then(
-      (f) => mount(raiz, atras, ...(avisoNuevo ? [avisoNuevo] : []), vistaFicha(f, cargar)),
+      (f) =>
+        mount(
+          raiz,
+          atras,
+          ...(avisoNuevo ? [avisoNuevo] : []),
+          vistaFicha(f, cargar),
+          // Ficha clínica (C-20): solo ODONTOLOGO (RN-CL-02).
+          ...(usuario.rol === 'ODONTOLOGO' ? [fichaClinica(f, usuario)] : []),
+        ),
       (e: unknown) => mount(raiz, atras, errorAlCargar('la ficha del paciente', e, () => cargar())),
     );
   };
