@@ -73,11 +73,17 @@ public class Notificacion {
     @Column(name = "oferta_envio_id", updatable = false)
     private UUID ofertaEnvioId;
 
+    /** Turno al que pertenece el email (C-15); la FK compuesta con {@code consultorio_id} lo ata al mismo consultorio. */
+    @Column(name = "turno_id", updatable = false)
+    private UUID turnoId;
+
     protected Notificacion() {
     }
 
-    Notificacion(TipoNotificacion tipo, String destinatario, String payload, Instant programadaPara, UUID ofertaEnvioId) {
+    Notificacion(TipoNotificacion tipo, String destinatario, String payload, Instant programadaPara, UUID ofertaEnvioId,
+            UUID turnoId) {
         this.ofertaEnvioId = ofertaEnvioId;
+        this.turnoId = turnoId;
         this.tipo = tipo;
         this.prioridad = tipo.prioridad();
         this.destinatario = destinatario;
@@ -89,6 +95,14 @@ public class Notificacion {
         this.estado = EstadoNotificacion.ENVIADA;
         this.enviadaAt = ahora;
         this.ultimoError = null;
+    }
+
+    /** Solo desde PENDIENTE: una ENVIADA o FALLIDA ya tiene su historia y no se reescribe. */
+    void descartar() {
+        if (estado != EstadoNotificacion.PENDIENTE) {
+            throw new IllegalStateException("Solo se puede descartar una notificación pendiente");
+        }
+        this.estado = EstadoNotificacion.DESCARTADA;
     }
 
     /** Suma un intento; con reintento reprograma, sin él queda FALLIDA (design D5). */
@@ -160,6 +174,10 @@ public class Notificacion {
 
     public Instant getEnviadaAt() {
         return enviadaAt;
+    }
+
+    public UUID getTurnoId() {
+        return turnoId;
     }
 
     public UUID getOfertaEnvioId() {
