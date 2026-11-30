@@ -22,4 +22,4 @@
 - [ ] 3.4 `npm test` y `npm run build` en la máquina de desarrollo.
 - [ ] 3.5 Recorrido contra el backend local con Mailpit: anotarse, cancelar un turno, recibir la oferta, aceptarla desde otro navegador, ver "ya fue tomado" en el segundo y darse de baja.
 - [ ] 3.6 Aprobación de los mockups por el equipo.
-- [ ] 3.7 Al fusionar: marcar C-18 en `CHANGES.md` y archivar el change.
+- [ ] 3.7 Marcar C-18 en `CHANGES.md` y archivar el change: hecho en esta rama; el change se archivó con 3.4, 3.5 y 3.6 abiertas.

@@ -516,7 +516,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/10_preguntas_abiertas.md` IN-01
 
 ### [C-18] `lista-espera-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #46, merge e970294)
 - **Responsable**: m3
 - **Resultado**: el paciente se inscribe, acepta una oferta o ve el aviso "ya fue tomado" o "expiró", y el consultorio ve inscriptos y ofertas. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/publico/lista-espera/`, `frontend/src/pages/panel/lista-espera/`
@@ -603,7 +603,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/04_modelo_de_datos.md` §auditoria
 
 ### [C-22] `reportes-auditoria-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #39, merge 800035b)
 - **Responsable**: m4
 - **Resultado**: el odontólogo ve sus indicadores por período, consulta la auditoría y descarga su exportación. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/panel/reportes/`
