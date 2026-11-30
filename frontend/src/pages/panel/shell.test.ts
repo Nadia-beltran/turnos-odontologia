@@ -97,9 +97,10 @@ describe('navegación por rol y datos', () => {
 
   it('una sección sin pantalla muestra "Disponible pronto" con su título', async () => {
     servidor({ 'GET /api/auth/me': usuario() });
-    const root = abrir('/panel/lista-espera');
+    // Lista de espera tiene pantalla desde C-18: reportes (C-22) sigue sin ella.
+    const root = abrir('/panel/reportes');
     await shellListo(root);
-    expect(root.querySelector('main h1')?.textContent).toBe('Lista de espera');
+    expect(root.querySelector('main h1')?.textContent).toBe('Reportes');
     expect(texto(root)).toContain('Disponible pronto');
   });
 

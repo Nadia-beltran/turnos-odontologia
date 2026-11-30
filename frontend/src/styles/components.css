@@ -499,3 +499,20 @@ button.pieza:hover { background: var(--color-primary-50); }
   .pub__main { padding: var(--space-8) var(--space-8) var(--space-10); }
   .slots { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ── Lista de espera (C-18): de design-system/components.html §Oferta de lista de espera ── */
+.oferta { border: 2px solid var(--color-accent-500); border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--color-accent-100), var(--surface-card) 60%); margin-bottom: var(--space-4); }
+.oferta .turno-resumen { background: none; }
+.pub__grupo { border: 0; margin: 0 0 var(--space-2); padding: 0; min-width: 0; }
+.pub__grupo legend { padding: 0; margin-bottom: var(--space-3); font-weight: var(--weight-semibold); }
+.pub__grupo .form-grid .field { margin-bottom: 0; }
+.chip--oferta { background: var(--turno-oferta-bg); color: var(--turno-oferta-fg); }
+.chip--oferta-abierta { background: var(--turno-oferta-bg); color: var(--turno-oferta-fg); }
+.chip--oferta-tomada { background: var(--turno-confirmado-bg); color: var(--turno-confirmado-fg); }
+.chip--oferta-expirada, .chip--oferta-anulada { background: var(--turno-cancelado-bg); color: var(--turno-cancelado-fg); }
+.evento--oferta { left: 0; right: 0; background: var(--turno-oferta-bg); border-color: var(--color-accent-500); border-left-style: dotted; color: var(--turno-oferta-fg); cursor: default; }
+.agenda-leyenda__oferta { background: var(--turno-oferta-bg); border-color: var(--color-accent-500); border-left-style: dotted; }
+.lista-espera-resumen { margin: 0; }
+.lista-espera-grid { display: grid; gap: var(--space-5); align-items: start; }
+.lista-espera-panel .card { min-width: 0; }
+.lista-espera-panel td.acciones { text-align: right; }
