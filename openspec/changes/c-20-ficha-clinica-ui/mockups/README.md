@@ -1,7 +1,7 @@
 # Mockups C-20: ficha clínica
 
 - **Design system**: revisión 1. Odontograma de `design-system/components.html` §Odontograma (dibujo de 5 caras, `.s-caries`, `.s-obturado`, `.s-realizar`, `.is-ausente`, leyenda, `.provisional`).
-- **Approval**: pendiente.
+- **Approval**: approved (2026-11-30, by user).
 - **Preview**: capturas de la implementación con la API simulada (Chromium headless), a 390×844 y 1440×900. Datos ficticios.
 
 | Archivo | Qué muestra |
