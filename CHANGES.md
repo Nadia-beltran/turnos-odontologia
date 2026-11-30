@@ -450,7 +450,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/09_decisiones_y_supuestos.md` SU-07, SU-08
 
 ### [C-15] `gestion-turno-y-recordatorios-api`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #37, merge 8e7fc1b)
 - **Responsable**: m4
 - **Resultado**: con el link del email, el paciente confirma (idempotente), cancela o reprograma hasta 24 h antes. Después de ese plazo, la API devuelve 409 con el contacto. Los recordatorios salen `horas_recordatorio` antes y no se envían para turnos inactivos.
 - **Zona**: `backend/src/main/java/ar/turnos/turnos/gestion/`, `backend/src/main/java/ar/turnos/notificaciones/`
@@ -470,7 +470,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/11_notificaciones_email.md`
 
 ### [C-16] `paginas-paciente-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #38, merge b574c20)
 - **Responsable**: m4
 - **Resultado**: en un celular de 390 px el paciente completa la reserva en 3 pasos y gestiona su turno desde el link. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/publico/`
@@ -585,7 +585,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 ## FASE 8 — Reportes, auditoría, exportación y administración
 
 ### [C-21] `reportes-auditoria-exportacion-api`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #34, merge 7f7cd95)
 - **Responsable**: m5
 - **Resultado**: el reporte de ausentismo coincide con RN-AS-02 en datos de prueba, la auditoría se consulta por rango, y la exportación descarga un ZIP completo del consultorio y queda auditada.
 - **Zona**: `backend/src/main/java/ar/turnos/reportes/`, `backend/src/main/java/ar/turnos/auditoria/`
