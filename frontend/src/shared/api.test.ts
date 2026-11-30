@@ -132,6 +132,24 @@ describe('api: respuestas', () => {
     expect(e.type).toBe('about:blank');
   });
 
+  it('expone las propiedades extra del Problem Details (contacto, alternativas)', async () => {
+    fetchMock.mockResolvedValue(
+      json(
+        409,
+        { type: '/problems/horario-ocupado', title: 'Conflict', status: 409, detail: 'x', alternativas: ['2026-12-02T10:30:00-03:00'] },
+        'application/problem+json',
+      ),
+    );
+    const e = await rechazo(api('/api/algo', { method: 'POST', body: {} }));
+    expect(e.propiedades).toEqual({ alternativas: ['2026-12-02T10:30:00-03:00'] });
+  });
+
+  it('sin propiedades extra, propiedades queda vacío', async () => {
+    fetchMock.mockResolvedValue(json(400, { type: 'about:blank', title: 'Bad Request', status: 400, detail: 'x', errors: [] }, 'application/problem+json'));
+    const e = await rechazo(api('/api/algo', { method: 'POST', body: {} }));
+    expect(e.propiedades).toEqual({});
+  });
+
   it('502 sin Problem Details da un detail genérico sin exponer el cuerpo', async () => {
     fetchMock.mockResolvedValue(
       new Response('<html>Bad Gateway nginx</html>', { status: 502, headers: { 'Content-Type': 'text/html' } }),
