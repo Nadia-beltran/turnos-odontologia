@@ -27,4 +27,4 @@
 - [ ] 4.4 `npm test` y `npm run build` en la máquina de desarrollo.
 - [ ] 4.5 Recorrido contra el backend local con datos ficticios: abrir la ficha, registrar, corregir, escribir y rectificar una evolución, y ver `FICHA_LEIDA` en la auditoría.
 - [ ] 4.6 Aprobación de los mockups por el equipo.
-- [ ] 4.7 Al fusionar: marcar C-20 en `CHANGES.md` y archivar el change.
+- [x] 4.7 Marcar C-20 en `CHANGES.md` y archivar el change (PR #44, merge 69172e2).

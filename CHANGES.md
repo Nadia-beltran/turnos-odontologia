@@ -562,7 +562,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/10_preguntas_abiertas.md` PA-05, PA-07
 
 ### [C-20] `ficha-clinica-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #44, merge 69172e2)
 - **Responsable**: m3
 - **Resultado**: el odontólogo marca estados por pieza y cara, ve el historial y escribe evoluciones desde la ficha del paciente. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/panel/pacientes/ficha/`
