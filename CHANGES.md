@@ -404,7 +404,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
   - `knowledge-base/04_modelo_de_datos.md` §turno
 
 ### [C-13] `agenda-pacientes-ui`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #35, merge b673da1)
 - **Responsable**: m3
 - **Resultado**: agenda diaria y semanal usable en escritorio y en el celular, con carga y gestión de turnos, registro de asistencia y listado de pacientes. Coincide con el mockup aprobado.
 - **Zona**: `frontend/src/pages/panel/agenda/`, `frontend/src/pages/panel/pacientes/`
