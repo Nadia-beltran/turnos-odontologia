@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Router } from '../../router';
 import { alSesionVencida, api } from '../../shared/api';
+import { SECCIONES, type Seccion } from './shell';
 import { arrancar, json, servidor, sinSesion, texto } from '../../test/servidor';
 
 const base = {
@@ -97,11 +98,17 @@ describe('navegación por rol y datos', () => {
 
   it('una sección sin pantalla muestra "Disponible pronto" con su título', async () => {
     servidor({ 'GET /api/auth/me': usuario() });
-    // Lista de espera tiene pantalla desde C-18: reportes (C-22) sigue sin ella.
-    const root = abrir('/panel/reportes');
-    await shellListo(root);
-    expect(root.querySelector('main h1')?.textContent).toBe('Reportes');
-    expect(texto(root)).toContain('Disponible pronto');
+    // Todas las secciones reales ya tienen pantalla: se define una de prueba sin render.
+    const prueba: Seccion = { slug: 'sin-pantalla', titulo: 'Sección de prueba', roles: ['ODONTOLOGO'], icono: [] };
+    SECCIONES.push(prueba);
+    try {
+      const root = abrir('/panel/sin-pantalla');
+      await shellListo(root);
+      expect(root.querySelector('main h1')?.textContent).toBe('Sección de prueba');
+      expect(texto(root)).toContain('Disponible pronto');
+    } finally {
+      SECCIONES.splice(SECCIONES.indexOf(prueba), 1);
+    }
   });
 
   it('ADMIN_SAAS en /panel termina en /admin sin navegación del consultorio', async () => {
