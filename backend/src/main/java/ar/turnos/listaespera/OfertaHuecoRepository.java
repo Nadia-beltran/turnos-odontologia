@@ -25,4 +25,8 @@ public interface OfertaHuecoRepository extends JpaRepository<OfertaHueco, UUID> 
             order by o.inicio
             """)
     List<OfertaPanel> desdeParaElPanel(@Param("desde") Instant desde);
+
+    /** Reporte de ausentismo (C-21): ofertas por estado con inicio del horario en [desde, hasta). */
+    @Query("select o.estado, count(o) from OfertaHueco o where o.inicio >= :desde and o.inicio < :hasta group by o.estado")
+    List<Object[]> conteoPorEstado(@Param("desde") Instant desde, @Param("hasta") Instant hasta);
 }

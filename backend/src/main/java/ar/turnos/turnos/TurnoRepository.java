@@ -69,4 +69,8 @@ public interface TurnoRepository extends JpaRepository<Turno, UUID> {
     long countActivosFuturosOnline(@Param("pacienteId") UUID pacienteId, @Param("ahora") Instant ahora);
 
     long countByPacienteIdAndEstado(UUID pacienteId, TurnoEstado estado);
+
+    /** Reporte de ausentismo (C-21): cantidad por estado y por quién canceló, de los turnos con inicio en [desde, hasta). */
+    @Query("select t.estado, t.canceladoPor, count(t) from Turno t where t.inicio >= :desde and t.inicio < :hasta group by t.estado, t.canceladoPor")
+    List<Object[]> conteoPorEstado(@Param("desde") Instant desde, @Param("hasta") Instant hasta);
 }
