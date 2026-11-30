@@ -1,0 +1,27 @@
+# Tasks
+
+> Gate de mockups: **pendiente de aprobación**. Las capturas de `mockups/previews/` son la propuesta visual (hechas sobre la implementación con la API simulada). Hasta que el equipo las apruebe, el PR no se fusiona.
+
+## 1. Agenda
+
+- [x] 1.1 Helpers de fechas sin conversión de zona (D1) y tipos de la API de C-12.
+- [x] 1.2 Grilla Día y Semana: turnos, sobreturnos, pendientes, bloqueos y fuera de horario (D4, D5).
+- [x] 1.3 Barra: Hoy, anterior, siguiente, Día/Semana y estado en la URL (D2); aviso de pendientes; leyenda.
+- [x] 1.4 Modal de nuevo turno con búsqueda, alta de paciente y sobreturno ante el 409 (D7).
+- [x] 1.5 Modal de detalle: cancelar con confirmación, reprogramar, Atendido/Ausente y corrección (D6).
+
+## 2. Pacientes
+
+- [x] 2.1 Búsqueda con validación de 2 caracteres, resultados y estado en la URL.
+- [x] 2.2 Ficha con contacto, ausencias y turnos enlazados a la agenda.
+- [x] 2.3 Formulario compartido de alta y edición de contacto (D8).
+
+## 3. Verificación
+
+- [x] 3.1 Tests: `agenda.test.ts` (18) y `pacientes.test.ts` (9).
+- [x] 3.2 `check:reglas` y chequeo de tipos.
+- [x] 3.3 Capturas a 390×844 y 1440×900 en `mockups/previews/`.
+- [ ] 3.4 `npm test` y `npm run build` en la máquina de desarrollo (en la sesión de implementación no había red para instalar dependencias).
+- [ ] 3.5 Recorrido manual contra el backend local (`bootRun` perfil `dev`): cargar, sobreturno, cancelar, reprogramar, marcar asistencia y editar un paciente.
+- [ ] 3.6 Aprobación de los mockups por el equipo.
+- [ ] 3.7 Al fusionar: marcar C-13 en `CHANGES.md` y archivar el change.

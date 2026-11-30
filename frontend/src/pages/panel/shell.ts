@@ -6,7 +6,9 @@ import { alerta, mensajeDe, ocupar } from '../../shared/form';
 import { consultarSesion, type Rol, type UsuarioActual } from '../../shared/sesion';
 import { navegar, type Route } from '../../router';
 import { paginaAuth, sinLayout } from '../auth/comun';
+import { pantallaAgenda } from './agenda';
 import { pantallaConfiguracion } from './configuracion';
+import { pantallaPacientes } from './pacientes';
 
 type Forma = readonly [tag: 'path' | 'rect' | 'circle', attrs: Record<string, string>];
 
@@ -26,12 +28,13 @@ const CALENDARIO: readonly Forma[] = [
 
 // Roles por sección según la matriz RBAC (knowledge-base/03).
 export const SECCIONES: Seccion[] = [
-  { slug: 'agenda', titulo: 'Agenda', roles: ['ODONTOLOGO', 'RECEPCION'], icono: CALENDARIO },
+  { slug: 'agenda', titulo: 'Agenda', roles: ['ODONTOLOGO', 'RECEPCION'], icono: CALENDARIO, render: pantallaAgenda },
   {
     slug: 'pacientes',
     titulo: 'Pacientes',
     roles: ['ODONTOLOGO', 'RECEPCION'],
     icono: [['circle', { cx: '9', cy: '8', r: '3.5' }], ['path', { d: 'M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2' }]],
+    render: pantallaPacientes,
   },
   {
     slug: 'lista-espera',
