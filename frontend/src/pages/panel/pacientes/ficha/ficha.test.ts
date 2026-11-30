@@ -236,6 +236,24 @@ describe('odontograma', () => {
     expect(texto(historial)).toContain('Corregido');
   });
 
+  it('cambiar de cara conserva lo escrito en el formulario', async () => {
+    const root = abrir('?id=pa1&clinica=1');
+    await abierta(root);
+    pieza(root, 26).querySelector<SVGElement>('[data-lado="centro"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await listo(root, 'Pieza 26');
+    const form = (): HTMLFormElement => root.querySelector<HTMLFormElement>('.odonto-form') as HTMLFormElement;
+    (form().querySelector('select[name="estado"]') as HTMLSelectElement).value = 'OBTURADO';
+    (form().querySelector('input[value="REALIZADO"]') as HTMLInputElement).checked = true;
+    (form().querySelector('textarea[name="nota"]') as HTMLTextAreaElement).value = 'Resina compuesta';
+    const distal = form().querySelector<HTMLInputElement>('input[name="cara-26"][value="DISTAL"]') as HTMLInputElement;
+    distal.checked = true;
+    distal.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(root.querySelector<HTMLInputElement>('input[name="cara-26"]:checked')?.value).toBe('DISTAL');
+    expect((form().querySelector('select[name="estado"]') as HTMLSelectElement).value).toBe('OBTURADO');
+    expect(form().querySelector<HTMLInputElement>('input[name="situacion-26"]:checked')?.value).toBe('REALIZADO');
+    expect((form().querySelector('textarea[name="nota"]') as HTMLTextAreaElement).value).toBe('Resina compuesta');
+  });
+
   it('un 409 (ya corregido) se muestra sin perder lo cargado', async () => {
     const root = abrir('?id=pa1&clinica=1', {
       'POST /api/pacientes/pa1/odontograma/registros': json(409, { status: 409, detail: 'El registro ya fue corregido: corregí el último de la cadena.' }),
@@ -295,6 +313,13 @@ describe('evoluciones', () => {
     expect(root.querySelector('.evolucion--rectificada')?.textContent).toContain('Rectificada');
     expect(texto(root)).toContain('Rectifica la nota del 01/10/2026 09:10.');
     expect(root.querySelectorAll('.evoluciones button')).toHaveLength(1);
+  });
+
+  it('rectificar una nota con un turno no asociable conserva el turno', async () => {
+    const root = abrir('?id=pa1&clinica=1', { 'GET /api/pacientes/pa1/evoluciones': json(200, [evolucion({ turnoId: 'otro' })]) });
+    await abierta(root);
+    boton(root, 'Rectificar la nota del 01/10/2026 09:10').click();
+    expect((root.querySelector('select[name="turnoId"]') as HTMLSelectElement).value).toBe('otro');
   });
 
   it('un 400 con error de campo se marca en el texto', async () => {

@@ -79,6 +79,8 @@ export function odontograma(o: OpcionesOdontograma): HTMLElement {
   let denticion: Denticion = denticionSugerida(o.fechaNacimiento, o.hoy);
   let seleccion: { pieza: number; cara: Cara } | null = null;
   let foco = filasDe(denticion)[0]?.izquierda[0] ?? 18;
+  // Lo escrito en el formulario se conserva al cambiar de cara dentro de la misma pieza.
+  let borrador: { pieza: number; estado: string; situacion: string; nota: string } | null = null;
   const aviso = el('div', { attrs: { class: 'stack' } });
 
   const zonaGrilla = el('div');
@@ -257,7 +259,16 @@ export function odontograma(o: OpcionesOdontograma): HTMLElement {
           el('input', {
             attrs: { type: 'radio', name: nombreGrupo, value: c, ...(c === cara ? { checked: '' } : {}) },
             on: {
-              change: () => {
+              change: (e) => {
+                const f = (e.target as HTMLElement).closest('form');
+                if (f) {
+                  borrador = {
+                    pieza: n,
+                    estado: f.querySelector<HTMLSelectElement>('select[name="estado"]')?.value ?? '',
+                    situacion: f.querySelector<HTMLInputElement>(`input[name="situacion-${n}"]:checked`)?.value ?? 'EXISTENTE',
+                    nota: f.querySelector<HTMLTextAreaElement>('textarea[name="nota"]')?.value ?? '',
+                  };
+                }
                 elegir(n, c);
                 zonaPanel.querySelector<HTMLInputElement>(`input[name="${nombreGrupo}"][value="${c}"]`)?.focus();
               },
@@ -268,11 +279,14 @@ export function odontograma(o: OpcionesOdontograma): HTMLElement {
       ),
     );
     const actual = v.get(cara);
+    const previo = borrador?.pieza === n ? borrador : null;
+    borrador = null;
     const estado = el(
       'select',
       { attrs: { class: 'input select', id: `estado-${n}`, name: 'estado' } },
-      ...(Object.keys(ESTADOS) as Estado[]).map((e) => el('option', { attrs: { value: e, ...(actual?.estado === e ? { selected: '' } : {}) }, text: ESTADOS[e] })),
+      ...(Object.keys(ESTADOS) as Estado[]).map((e) => el('option', { attrs: { value: e, ...((previo?.estado ?? actual?.estado) === e ? { selected: '' } : {}) }, text: ESTADOS[e] })),
     );
+    if (previo?.estado) estado.value = previo.estado;
     const situaciones = el(
       'fieldset',
       { attrs: { class: 'opciones' } },
@@ -281,12 +295,13 @@ export function odontograma(o: OpcionesOdontograma): HTMLElement {
         el(
           'label',
           { attrs: { class: 'opcion' } },
-          el('input', { attrs: { type: 'radio', name: `situacion-${n}`, value: s, ...((actual?.situacion ?? 'EXISTENTE') === s ? { checked: '' } : {}) } }),
+          el('input', { attrs: { type: 'radio', name: `situacion-${n}`, value: s, ...((previo?.situacion ?? actual?.situacion ?? 'EXISTENTE') === s ? { checked: '' } : {}) } }),
           SITUACIONES[s],
         ),
       ),
     );
     const nota = el('textarea', { attrs: { class: 'input textarea', id: `nota-${n}`, name: 'nota', maxlength: String(MAX_NOTA), rows: '2' } });
+    nota.value = previo?.nota ?? '';
     const notaError = el('span', { attrs: { class: 'error', id: `nota-${n}-err` } });
     notaError.hidden = true;
     const campoNota: Campo = {

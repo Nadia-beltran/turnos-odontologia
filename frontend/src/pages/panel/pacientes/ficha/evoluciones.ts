@@ -105,6 +105,10 @@ export function evoluciones(o: OpcionesEvoluciones): HTMLElement {
       'select',
       { attrs: { class: 'input select', id: 'evo-turno', name: 'turnoId' } },
       el('option', { attrs: { value: '' }, text: 'Sin turno' }),
+      // La original puede apuntar a un turno que ya no es asociable: se conserva para no soltar el vínculo.
+      ...(original?.turnoId && !asociables.some((t) => t.id === original.turnoId)
+        ? [el('option', { attrs: { value: original.turnoId, selected: '' }, text: textoTurno(original.turnoId) ?? 'Turno' })]
+        : []),
       ...asociables.map((t) =>
         el('option', { attrs: { value: t.id, ...(t.id === elegido ? { selected: '' } : {}) }, text: `${fechaHoraCorta(t.inicio)} · ${t.prestacionNombre} · ${ESTADOS_TURNO[t.estado]}` }),
       ),
