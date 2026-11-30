@@ -26,3 +26,12 @@ C-19 expone, bajo `/api/pacientes/{id}`, `GET /odontograma` (`vigente` e `histor
 
 - Capturas a 1440×900 y 390×844 en `mockups/previews/`, con la API simulada y sin errores de consola.
 - Corregido en la verificación: en escritorio cada hemiarcada se partía en dos renglones; ahora el panel tiene ancho fijo desde 1200 px y las piezas miden hasta 36 px.
+
+## UI Mockups
+
+- Design system revision: 1
+- Decision: yes (2026-11-30)
+- Mockups: `openspec/changes/c-20-ficha-clinica-ui/mockups/`
+- Approval: approved (2026-11-30, by user)
+- Preview: rendered (2026-11-30, `mockups/previews/`, 390×844 y 1440×900)
+- Visual verify: manual (2026-11-30, capturas con la API simulada; falta el recorrido contra el backend local, task 4.5)
