@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import ar.turnos.shared.tenancy.TenantContext;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,7 +44,31 @@ public class NotificacionService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Notificacion encolar(TipoNotificacion tipo, String destinatario, Map<String, Object> payload,
             Instant programadaPara) {
-        return encolarDeOferta(tipo, destinatario, payload, programadaPara, null);
+        return crear(tipo, destinatario, payload, programadaPara, null, null);
+    }
+
+    /**
+     * Igual, vinculando el email con un turno del consultorio del contexto (C-15). La FK compuesta de la base rechaza
+     * un turno de otro consultorio. Aparte de {@code encolar} por la misma razón que {@code encolarDeOferta}.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Notificacion encolarDeTurno(TipoNotificacion tipo, String destinatario, Map<String, Object> payload,
+            Instant programadaPara, UUID turnoId) {
+        if (turnoId == null) {
+            throw new IllegalArgumentException("El turno es obligatorio");
+        }
+        return crear(tipo, destinatario, payload, programadaPara, null, turnoId);
+    }
+
+    /**
+     * Descarta los emails PENDIENTES de un turno y tipo, del consultorio del contexto (RN-MT-02).
+     *
+     * @return cuántos descartó; una ENVIADA o FALLIDA nunca se toca
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int descartarPendientes(UUID turnoId, TipoNotificacion tipo) {
+        return repo.cambiarEstadoDeTurno(turnoId, tipo, EstadoNotificacion.PENDIENTE, EstadoNotificacion.DESCARTADA,
+                TenantContext.requerido());
     }
 
     /**
@@ -52,6 +78,11 @@ public class NotificacionService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Notificacion encolarDeOferta(TipoNotificacion tipo, String destinatario, Map<String, Object> payload,
             Instant programadaPara, UUID ofertaEnvioId) {
+        return crear(tipo, destinatario, payload, programadaPara, ofertaEnvioId, null);
+    }
+
+    private Notificacion crear(TipoNotificacion tipo, String destinatario, Map<String, Object> payload,
+            Instant programadaPara, UUID ofertaEnvioId, UUID turnoId) {
         if (tipo == null) {
             throw new IllegalArgumentException("El tipo de notificación es obligatorio");
         }
@@ -65,7 +96,7 @@ public class NotificacionService {
             throw new IllegalArgumentException("El tipo " + tipo + " no tiene plantillas HTML y de texto plano");
         }
         Notificacion n = new Notificacion(tipo, destinatario, serializar(payload),
-                programadaPara != null ? programadaPara : clock.instant(), ofertaEnvioId);
+                programadaPara != null ? programadaPara : clock.instant(), ofertaEnvioId, turnoId);
         return repo.save(n);
     }
 

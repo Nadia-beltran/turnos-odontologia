@@ -2,6 +2,7 @@ package ar.turnos.notificaciones;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 
 import java.sql.Timestamp;
@@ -30,6 +31,8 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import ar.turnos.shared.MailpitClient;
+import ar.turnos.turnos.CanceladoPor;
+import ar.turnos.turnos.TurnoService;
 import ar.turnos.shared.tenancy.AbstractTenantIsolationTest;
 import ar.turnos.shared.tenancy.TenantContext;
 import tools.jackson.databind.JsonNode;
@@ -51,6 +54,8 @@ class ProcesadorNotificacionesIntegrationTest extends AbstractTenantIsolationTes
     MailpitClient mailpit;
     @MockitoSpyBean
     EnviadorEmail enviador;
+    @Autowired
+    TurnoService turnoService;
 
     @BeforeEach
     void outboxVacio() {
@@ -224,6 +229,107 @@ class ProcesadorNotificacionesIntegrationTest extends AbstractTenantIsolationTes
         procesador.ejecutar();
 
         assertThat(destinatariosEnMailpit()).containsExactly(dest);
+    }
+
+    // --- Recordatorios: re-verificación del turno antes de enviar (C-15 D9)
+
+    private UUID turnoA(String estado, Instant inicio) {
+        UUID consultorio = consultorioA();
+        jdbc.update("insert into sillon (id, consultorio_id) values (?, ?) on conflict do nothing", UUID.randomUUID(), consultorio);
+        UUID sillon = jdbc.queryForObject("select id from sillon where consultorio_id = ?", UUID.class, consultorio);
+        UUID prestacion = UUID.randomUUID();
+        jdbc.update("insert into prestacion (id, consultorio_id, nombre, duracion_min) values (?, ?, ?, 30)",
+                prestacion, consultorio, "Consulta " + prestacion);
+        UUID paciente = UUID.randomUUID();
+        jdbc.update("insert into paciente (id, consultorio_id, dni, nombre, apellido, email, telefono) values (?, ?, ?, 'Paciente', 'Ficticio', 'paciente@example.com', '+54 11 0000-0001')",
+                paciente, consultorio, String.valueOf(10_000_000 + (int) (Math.random() * 80_000_000)));
+        UUID turno = UUID.randomUUID();
+        OffsetDateTime i = OffsetDateTime.ofInstant(inicio, ZoneOffset.UTC);
+        boolean cancelado = estado.equals("CANCELADO");
+        jdbc.update("insert into turno (id, consultorio_id, sillon_id, paciente_id, prestacion_id, inicio, fin, estado, origen, cancelado_por, cancelado_at) "
+                + "values (?, ?, ?, ?, ?, ?, ?, ?, 'CONSULTORIO', ?, ?)",
+                turno, consultorio, sillon, paciente, prestacion, i, i.plusMinutes(30), estado,
+                cancelado ? "CONSULTORIO" : null, cancelado ? OffsetDateTime.now() : null);
+        return turno;
+    }
+
+    private Instant inicioLejano() {
+        return Instant.now().plus(3650, ChronoUnit.DAYS).plus(30L * (long) (Math.random() * 100_000), ChronoUnit.MINUTES);
+    }
+
+    private String recordatorioDe(UUID turno) {
+        String dest = "paciente-" + UUID.randomUUID() + "@example.test";
+        comoConsultorio(consultorioA(), () -> service.encolarDeTurno(TipoNotificacion.RECORDATORIO, dest,
+                Map.of("nombre", "Ana"), haceUnMinuto(), turno));
+        return dest;
+    }
+
+    private Object recordatorioEnviadoAt(UUID turno) {
+        return jdbc.queryForMap("select recordatorio_enviado_at from turno where id = ?", turno).get("recordatorio_enviado_at");
+    }
+
+    @Test
+    void recordatorioDeTurnoCanceladoSeDescartaYNoSaleNingunEmail() {
+        UUID turno = turnoA("CANCELADO", inicioLejano());
+        String dest = recordatorioDe(turno);
+
+        procesador.ejecutar();
+
+        assertThat(fila(dest)).containsEntry("estado", "DESCARTADA").containsEntry("intentos", 0);
+        assertThat(fila(dest).get("enviada_at")).isNull();
+        assertThat(mailpit.mensajes()).isEmpty();
+        assertThat(recordatorioEnviadoAt(turno)).isNull();
+    }
+
+    @Test
+    void recordatorioDeTurnoYaIniciadoSeDescarta() {
+        UUID turno = turnoA("RESERVADO", Instant.now().minus(1, ChronoUnit.DAYS));
+        String dest = recordatorioDe(turno);
+
+        procesador.ejecutar();
+
+        assertThat(fila(dest)).containsEntry("estado", "DESCARTADA");
+        assertThat(mailpit.mensajes()).isEmpty();
+    }
+
+    @Test
+    void recordatorioDeTurnoActivoSaleYMarcaElTurno() {
+        UUID turno = turnoA("CONFIRMADO", inicioLejano());
+        String dest = recordatorioDe(turno);
+
+        procesador.ejecutar();
+
+        assertThat(destinatariosEnMailpit()).containsExactly(dest);
+        assertThat(fila(dest)).containsEntry("estado", "ENVIADA");
+        assertThat(recordatorioEnviadoAt(turno)).isNotNull();
+    }
+
+    @Test
+    void unFalloDeEnvioNoMarcaElTurno() {
+        UUID turno = turnoA("RESERVADO", inicioLejano());
+        String dest = recordatorioDe(turno);
+        elProveedorRechaza();
+
+        procesador.ejecutar();
+
+        assertThat(fila(dest)).containsEntry("estado", "PENDIENTE").containsEntry("intentos", 1);
+        assertThat(recordatorioEnviadoAt(turno)).isNull();
+    }
+
+    @Test
+    void unaDescartadaNoConsumeCuotaYLasDemasSiguenSaliendo() {
+        // 5 de 10: aunque salga la reserva, no se cruza el umbral del 80 % y el recordatorio (prioridad 3) se evalúa.
+        enviadosEl(5, inicioDeHoyUtc().plusSeconds(1));
+        UUID cancelado = turnoA("CANCELADO", inicioLejano());
+        String descartada = recordatorioDe(cancelado);
+        String normal = encolar(TipoNotificacion.RESERVA_CONFIRMADA, haceUnMinuto());
+
+        procesador.ejecutar();
+
+        assertThat(fila(descartada)).containsEntry("estado", "DESCARTADA");
+        assertThat(fila(normal)).containsEntry("estado", "ENVIADA");
+        assertThat(jdbc.queryForObject("select count(*) from notificacion where estado = 'ENVIADA' and enviada_at >= ?",
+                Integer.class, OffsetDateTime.ofInstant(inicioDeHoyUtc(), ZoneOffset.UTC))).isEqualTo(6);
     }
 
     // --- Reintentos (design D5)
@@ -425,6 +531,64 @@ class ProcesadorNotificacionesIntegrationTest extends AbstractTenantIsolationTes
         procesador.ejecutar();
 
         assertThat(destinatariosEnMailpit()).containsExactly(dest);
+    }
+
+    // --- Orden de locks entre el procesador y la cancelación (C-15 D8)
+
+    /**
+     * El procesador toma la notificación (FOR UPDATE) y, tras enviar, actualiza el turno. Cancelar/reprogramar tienen
+     * que tomar sus locks en el mismo orden (notificación y después turno); si no, quedan cruzados y PostgreSQL
+     * aborta una de las dos transacciones con 40P01.
+     */
+    private UUID sinDeadlockEntreProcesadorYServicio(java.util.function.Consumer<UUID> operacionDelServicio) throws Exception {
+        UUID turno = turnoA("RESERVADO", inicioLejano());
+        String dest = recordatorioDe(turno);
+        CountDownLatch enviando = new CountDownLatch(1);
+        CountDownLatch seguir = new CountDownLatch(1);
+        doAnswer(inv -> {
+            enviando.countDown();
+            seguir.await(30, TimeUnit.SECONDS);
+            return inv.callRealMethod();
+        }).when(enviador).enviar(any());
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<?> corrida = pool.submit(procesador::ejecutar);
+            assertThat(enviando.await(30, TimeUnit.SECONDS)).isTrue();
+            Future<?> servicio = pool.submit(() -> operacionDelServicio.accept(turno));
+            // El servicio queda esperando un lock del procesador (la notificación, o el turno si el orden está invertido).
+            long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (jdbc.queryForObject("select count(*) from pg_stat_activity where wait_event_type = 'Lock'", Integer.class) == 0) {
+                assertThat(System.nanoTime()).as("el servicio nunca llegó a esperar").isLessThan(limite);
+                Thread.sleep(50);
+            }
+            seguir.countDown();
+            corrida.get(30, TimeUnit.SECONDS);
+            servicio.get(30, TimeUnit.SECONDS);
+        } finally {
+            seguir.countDown();
+            pool.shutdownNow();
+        }
+        assertThat(destinatariosEnMailpit()).containsExactly(dest);
+        assertThat(fila(dest)).containsEntry("estado", "ENVIADA");
+        return turno;
+    }
+
+    private String estadoDelTurno(UUID turno) {
+        return jdbc.queryForObject("select estado from turno where id = ?", String.class, turno);
+    }
+
+    @Test
+    void cancelarMientrasElProcesadorEnviaNoProvocaDeadlockNiDuplicaElEmail() throws Exception {
+        UUID t = sinDeadlockEntreProcesadorYServicio(turno -> comoConsultorio(consultorioA(),
+                () -> turnoService.cancelar(turno, CanceladoPor.CONSULTORIO)));
+        assertThat(estadoDelTurno(t)).isEqualTo("CANCELADO");
+    }
+
+    @Test
+    void reprogramarMientrasElProcesadorEnviaNoProvocaDeadlockNiDuplicaElEmail() throws Exception {
+        UUID t = sinDeadlockEntreProcesadorYServicio(turno -> comoConsultorio(consultorioA(),
+                () -> turnoService.reprogramar(turno, Instant.now().plus(4000, ChronoUnit.DAYS))));
+        assertThat(estadoDelTurno(t)).isEqualTo("REPROGRAMADO");
     }
 
     // --- Logs sin datos personales (RN-SG-06)

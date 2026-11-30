@@ -21,7 +21,7 @@
 - [x] 3.1 Tests: `agenda.test.ts` (18) y `pacientes.test.ts` (9).
 - [x] 3.2 `check:reglas` y chequeo de tipos.
 - [x] 3.3 Capturas a 390×844 y 1440×900 en `mockups/previews/`.
-- [ ] 3.4 `npm test` y `npm run build` en la máquina de desarrollo (en la sesión de implementación no había red para instalar dependencias).
-- [ ] 3.5 Recorrido manual contra el backend local (`bootRun` perfil `dev`): cargar, sobreturno, cancelar, reprogramar, marcar asistencia y editar un paciente.
+- [x] 3.4 `npm test` (15 archivos, 198 tests) y `npm run build` en la máquina de desarrollo, 2026-11-30: en verde.
+- [x] 3.5 Recorrido manual contra el backend local (`bootRun` perfil `dev`, 2026-11-30): cargar, buscar paciente por DNI, sobreturno, reprogramar, cancelar y editar contacto OK. **Marcar asistencia no se probó**: solo se habilita desde la hora de inicio del turno y la API no admite cargar turnos en el pasado.
 - [ ] 3.6 Aprobación de los mockups por el equipo.
 - [ ] 3.7 Al fusionar: marcar C-13 en `CHANGES.md` y archivar el change.

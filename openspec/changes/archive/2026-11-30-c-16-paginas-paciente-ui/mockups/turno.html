@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tu turno · {brand} (mockup C-16)</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+
+<p class="mock-note">Mockup C-16 · <strong>/t/{token}</strong> · gestión del turno, estados apilados. La página lleva <code>Referrer-Policy: no-referrer</code>. Revisión del design system: 1. Datos ficticios.</p>
+
+<!-- 1 -->
+<section class="mock-state" aria-label="Estado: cargando">
+  <span class="mock-state__label">1 · Cargando el turno</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">…</div><div><strong>Tu turno</strong></div></header>
+    <main class="pub__main"><div class="cargando" role="status"><span class="spinner spinner--lg" aria-hidden="true"></span>Buscando tu turno…</div></main>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="mock-state" aria-label="Estado: reservado">
+  <span class="mock-state__label">2 · RESERVADO con más de 24 h: las tres acciones</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="turno-resumen">
+        <span class="chip chip--reservado" style="justify-self:start">Reservado</span>
+        <span class="turno-resumen__fecha">miércoles 2 de diciembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+        <span class="small muted">Av. Colón 1234, Córdoba</span>
+      </div>
+      <div class="stack">
+        <button class="btn btn--primary btn--block">Confirmar asistencia</button>
+        <button class="btn btn--secondary btn--block">Cambiar día u horario</button>
+        <button class="btn btn--danger btn--block">Cancelar turno</button>
+      </div>
+      <p class="small muted" style="margin-top:var(--space-4)">Podés cancelar o cambiar el turno hasta el martes 1/12 a las 10:30 (24 h antes). Si cancelás, el horario se le ofrece a otro paciente.</p>
+    </main>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="mock-state" aria-label="Estado: confirmando">
+  <span class="mock-state__label">3 · Confirmando (botón ocupado, el resto deshabilitado)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="turno-resumen">
+        <span class="chip chip--reservado" style="justify-self:start">Reservado</span>
+        <span class="turno-resumen__fecha">miércoles 2 de diciembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+      </div>
+      <div class="stack">
+        <button class="btn btn--primary btn--block" disabled aria-busy="true"><span class="spinner" aria-hidden="true"></span>Confirmando…</button>
+        <button class="btn btn--secondary btn--block" disabled>Cambiar día u horario</button>
+        <button class="btn btn--danger btn--block" disabled>Cancelar turno</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="mock-state" aria-label="Estado: confirmado">
+  <span class="mock-state__label">4 · CONFIRMADO (tras confirmar, o al volver a abrir el link; confirmar dos veces no da error, US-041)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="alert alert--success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><p><strong>¡Gracias por confirmar!</strong>Te esperamos el miércoles 2/12 a las 10:30.</p></div>
+      <div class="turno-resumen">
+        <span class="chip chip--confirmado" style="justify-self:start">Confirmado</span>
+        <span class="turno-resumen__fecha">miércoles 2 de diciembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+        <span class="small muted">Av. Colón 1234, Córdoba</span>
+      </div>
+      <div class="stack">
+        <button class="btn btn--secondary btn--block">Cambiar día u horario</button>
+        <button class="btn btn--ghost-danger btn--block">Cancelar turno</button>
+      </div>
+      <p class="small muted" style="margin-top:var(--space-4)">Podés cancelar o cambiar el turno hasta el martes 1/12 a las 10:30.</p>
+    </main>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="mock-state" aria-label="Estado: confirmar cancelación">
+  <span class="mock-state__label">5 · Cancelar: pide confirmación antes de hacerlo (US-042); el botón seguro lleva el foco</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Cancelar turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <h1>¿Cancelamos tu turno?</h1>
+      <div class="turno-resumen">
+        <span class="turno-resumen__fecha">miércoles 2 de diciembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+      </div>
+      <p class="muted">Si cancelás, el horario se le ofrece a otro paciente. Después podés reservar uno nuevo.</p>
+      <div class="stack">
+        <button class="btn btn--secondary btn--block">No, mantener el turno</button>
+        <button class="btn btn--danger btn--block">Sí, cancelar turno</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="mock-state" aria-label="Estado: cancelando">
+  <span class="mock-state__label">6 · Cancelando (botón ocupado)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Cancelar turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <h1>¿Cancelamos tu turno?</h1>
+      <div class="stack">
+        <button class="btn btn--secondary btn--block" disabled>No, mantener el turno</button>
+        <button class="btn btn--danger btn--block" disabled aria-busy="true"><span class="spinner" aria-hidden="true"></span>Cancelando…</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="mock-state" aria-label="Estado: cancelado">
+  <span class="mock-state__label">7 · CANCELADO por el paciente (sin tono de culpa)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="alert alert--success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><p><strong>Cancelamos tu turno</strong>Gracias por avisar: así podemos darle el horario a otra persona.</p></div>
+      <div class="turno-resumen turno-resumen--tachado">
+        <span class="chip chip--cancelado" style="justify-self:start">Cancelado</span>
+        <span class="turno-resumen__fecha">miércoles 2 de diciembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+      </div>
+      <a class="btn btn--primary btn--block" href="#">Reservar otro turno</a>
+    </main>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="mock-state" aria-label="Estado: reprogramar">
+  <span class="mock-state__label">8 · Reprogramar: misma prestación, día y horario nuevos (el turno actual sigue vigente hasta confirmar)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Cambiar turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <button class="back" type="button">← Volver a mi turno</button>
+      <h1>Elegí otro día y horario</h1>
+      <p class="muted">Limpieza · 45 min · Ahora: miércoles 2/12 a las 10:30</p>
+      <div class="days" role="group" aria-label="Días">
+        <button class="day" aria-pressed="false"><small>mar</small><strong>1</strong></button>
+        <button class="day" aria-pressed="false"><small>jue</small><strong>3</strong></button>
+        <button class="day" aria-pressed="true"><small>vie</small><strong>4</strong></button>
+        <button class="day" aria-pressed="false"><small>lun</small><strong>7</strong></button>
+        <button class="day" aria-pressed="false"><small>mar</small><strong>8</strong></button>
+      </div>
+      <div class="slots" role="group" aria-label="Horarios disponibles">
+        <button class="slot" aria-pressed="false">09:00</button>
+        <button class="slot" disabled aria-label="09:45 ocupado">09:45</button>
+        <button class="slot" aria-pressed="true">10:30</button>
+        <button class="slot" aria-pressed="false">11:15</button>
+        <button class="slot" aria-pressed="false">15:45</button>
+        <button class="slot" disabled aria-label="16:30 ocupado">16:30</button>
+      </div>
+      <button class="btn btn--primary btn--block">Cambiar al viernes 4 a las 10:30</button>
+    </main>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="mock-state" aria-label="Estado: reprogramar 409">
+  <span class="mock-state__label">9 · Reprogramar 409: el horario nuevo se ocupó; el turno original queda intacto (Flujo 3)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Cambiar turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="alert alert--warning" role="alert"><span class="alert__icon" aria-hidden="true">!</span><p><strong>Ese horario ya no está disponible</strong>Elegí otro. Tu turno del miércoles 2/12 a las 10:30 sigue reservado.</p></div>
+      <div class="slots" style="margin-top:0" role="group" aria-label="Alternativas del viernes 4">
+        <button class="slot" aria-pressed="false">09:00</button>
+        <button class="slot" aria-pressed="false">11:15</button>
+        <button class="slot" aria-pressed="false">15:45</button>
+      </div>
+      <button class="btn btn--primary btn--block" disabled>Elegí un horario</button>
+    </main>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="mock-state" aria-label="Estado: reprogramado">
+  <span class="mock-state__label">10 · REPROGRAMADO: el link viejo se revoca y llega uno nuevo por email</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="alert alert--success" role="status"><span class="alert__icon" aria-hidden="true">✓</span><p><strong>Cambiamos tu turno</strong>Te esperamos el viernes 4/12 a las 10:30. Te mandamos un email con el link nuevo para gestionarlo.</p></div>
+      <div class="turno-resumen">
+        <span class="chip chip--reservado" style="justify-self:start">Reservado</span>
+        <span class="turno-resumen__fecha">viernes 4 de diciembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+        <span class="small muted">Av. Colón 1234, Córdoba</span>
+      </div>
+      <p class="small muted">Desde este momento, usá el link del email nuevo; el anterior ya no funciona.</p>
+    </main>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="mock-state" aria-label="Estado: menos de 24 horas">
+  <span class="mock-state__label">11 · Menos de 24 h (RN-TU-03): se puede confirmar, pero cancelar y cambiar se piden por contacto</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="turno-resumen">
+        <span class="chip chip--reservado" style="justify-self:start">Reservado</span>
+        <span class="turno-resumen__fecha">mañana, miércoles 2</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+        <span class="small muted">Av. Colón 1234, Córdoba</span>
+      </div>
+      <div class="alert alert--info" role="status"><span class="alert__icon" aria-hidden="true">i</span><p><strong>Faltan menos de 24 h</strong>Para cancelar o cambiar el turno, comunicate con el consultorio.</p></div>
+      <div class="stack">
+        <button class="btn btn--primary btn--block">Confirmar asistencia</button>
+        <a class="btn btn--secondary btn--block" href="#">Llamar al 351 555-0101</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="mock-state" aria-label="Estado: menos de 24 horas confirmado">
+  <span class="mock-state__label">12 · Menos de 24 h y ya CONFIRMADO: solo el contacto</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="turno-resumen">
+        <span class="chip chip--confirmado" style="justify-self:start">Confirmado</span>
+        <span class="turno-resumen__fecha">mañana, miércoles 2</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+        <span class="small muted">Av. Colón 1234, Córdoba</span>
+      </div>
+      <div class="alert alert--info" role="status"><span class="alert__icon" aria-hidden="true">i</span><p><strong>Faltan menos de 24 h</strong>Para cancelar o cambiar el turno, comunicate con el consultorio.</p></div>
+      <div class="stack"><a class="btn btn--secondary btn--block" href="#">Llamar al 351 555-0101</a></div>
+    </main>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="mock-state" aria-label="Estado: 409 por plazo">
+  <span class="mock-state__label">13 · 409 al cancelar o cambiar: el plazo venció mientras la página estaba abierta → pasa a la variante de menos de 24 h</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="alert alert--warning" role="alert"><span class="alert__icon" aria-hidden="true">!</span><p><strong>Ya no se puede cancelar online</strong>Faltan menos de 24 h para tu turno. Comunicate con el consultorio.</p></div>
+      <div class="turno-resumen">
+        <span class="chip chip--reservado" style="justify-self:start">Reservado</span>
+        <span class="turno-resumen__fecha">mañana, miércoles 2</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+      </div>
+      <div class="stack"><a class="btn btn--secondary btn--block" href="#">Llamar al 351 555-0101</a></div>
+    </main>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="mock-state" aria-label="Estado: turno sin acciones">
+  <span class="mock-state__label">14 · Turno ya cerrado (ATENDIDO, AUSENTE, CANCELADO o pasado): solo lectura, sin botones</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong><div class="small muted">Consultorio Dra. Pérez</div></div></header>
+    <main class="pub__main">
+      <div class="turno-resumen turno-resumen--tachado">
+        <span class="chip chip--cancelado" style="justify-self:start">Cancelado</span>
+        <span class="turno-resumen__fecha">martes 24 de noviembre</span>
+        <span class="tabular" style="font-size:var(--text-lg)">10:30 a 11:15 · Limpieza</span>
+      </div>
+      <p class="muted">Este turno ya no se puede modificar. Si querés otro, reservalo de nuevo.</p>
+      <a class="btn btn--primary btn--block" href="#">Reservar un turno</a>
+    </main>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="mock-state" aria-label="Estado: link no válido con contacto">
+  <span class="mock-state__label">15 · Link no válido (inexistente, vencido o revocado), con el contacto si la API lo puede resolver</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Consultorio Dra. Pérez</strong><div class="small muted">Av. Colón 1234, Córdoba</div></div></header>
+    <main class="pub__main">
+      <h1>Este link no es válido</h1>
+      <p class="muted">Puede que haya vencido o que lo hayas reemplazado al cambiar tu turno. Revisá el último email que te mandamos o comunicate con el consultorio.</p>
+      <div class="stack">
+        <a class="btn btn--primary btn--block" href="#">Llamar al 351 555-0101</a>
+        <a class="btn btn--secondary btn--block" href="#">Reservar un turno</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="mock-state" aria-label="Estado: link no válido sin contacto">
+  <span class="mock-state__label">16 · Link no válido, sin consultorio resuelto (marca neutra, sin acciones sobre ningún turno)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true"><img src="../../../../design-system/assets/logo.svg" alt="" width="24" height="24" data-brand-alt></div><div><strong data-brand-name>Estudio Sonrisa</strong></div></header>
+    <main class="pub__main">
+      <h1>Este link no es válido</h1>
+      <p class="muted">Puede que haya vencido o que esté incompleto. Revisá el último email que te mandó tu consultorio.</p>
+    </main>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="mock-state" aria-label="Estado: error de conexión">
+  <span class="mock-state__label">17 · Error de red o del servidor al cargar o accionar (con reintento, sin perder el estado)</span>
+  <div class="pub">
+    <header class="pub__top"><div class="avatar" aria-hidden="true">CP</div><div><strong>Tu turno</strong></div></header>
+    <main class="pub__main">
+      <div class="alert alert--danger" role="alert"><span class="alert__icon" aria-hidden="true">!</span><p><strong>No pudimos conectar</strong>Revisá tu conexión y probá de nuevo. Tu turno no cambió.</p></div>
+      <button class="btn btn--primary btn--block">Reintentar</button>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>

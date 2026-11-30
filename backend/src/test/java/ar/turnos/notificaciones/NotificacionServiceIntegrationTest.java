@@ -167,6 +167,105 @@ class NotificacionServiceIntegrationTest extends AbstractTenantIsolationTest {
         assertThat(vistas).extracting(Notificacion::getDestinatario).doesNotContain(dest);
     }
 
+    // --- Vínculo con el turno y descarte (C-15 D7, D8)
+
+    private UUID turnoDe(UUID consultorio) {
+        // Un consultorio tiene un solo sillón (UNIQUE): se crea la primera vez y se reutiliza.
+        UUID sillon = UUID.randomUUID();
+        jdbc.update("insert into sillon (id, consultorio_id) values (?, ?) on conflict do nothing", sillon, consultorio);
+        sillon = jdbc.queryForObject("select id from sillon where consultorio_id = ?", UUID.class, consultorio);
+        UUID prestacion = UUID.randomUUID();
+        jdbc.update("insert into prestacion (id, consultorio_id, nombre, duracion_min) values (?, ?, ?, 30)",
+                prestacion, consultorio, "Consulta " + prestacion);
+        UUID paciente = UUID.randomUUID();
+        jdbc.update("insert into paciente (id, consultorio_id, dni, nombre, apellido, email, telefono) values (?, ?, ?, 'Paciente', 'Ficticio', 'paciente@example.com', '+54 11 0000-0001')",
+                paciente, consultorio, String.valueOf(10_000_000 + (int) (Math.random() * 80_000_000)));
+        UUID turno = UUID.randomUUID();
+        // Fecha lejana y aleatoria: evita la exclusión por solapamiento entre turnos de distintos tests.
+        String inicio = "2040-01-01T00:00:00Z";
+        inicio = java.time.Instant.parse(inicio).plus(java.time.Duration.ofMinutes(30L * (long) (Math.random() * 100_000))).toString();
+        jdbc.update("insert into turno (id, consultorio_id, sillon_id, paciente_id, prestacion_id, inicio, fin, estado, origen) "
+                + "values (?, ?, ?, ?, ?, ?::timestamptz, ?::timestamptz + interval '30 minutes', 'RESERVADO', 'CONSULTORIO')",
+                turno, consultorio, sillon, paciente, prestacion, inicio, inicio);
+        return turno;
+    }
+
+    private String estadoDe(String destinatario) {
+        return jdbc.queryForObject("select estado from notificacion where destinatario = ?", String.class, destinatario);
+    }
+
+    @Test
+    void encolarDeTurnoGuardaElVinculo() {
+        UUID turno = turnoDe(consultorioA());
+        String dest = destinatario();
+        comoConsultorio(consultorioA(),
+                () -> service.encolarDeTurno(TipoNotificacion.RECORDATORIO, dest, payload(), null, turno));
+        assertThat(jdbc.queryForObject("select turno_id from notificacion where destinatario = ?", UUID.class, dest))
+                .isEqualTo(turno);
+    }
+
+    @Test
+    void encolarDeTurnoDeOtroConsultorioSeRechazaYNoGuardaNada() {
+        UUID turnoDeB = turnoDe(consultorioB());
+        String dest = destinatario();
+        assertThatThrownBy(() -> comoConsultorio(consultorioA(),
+                () -> service.encolarDeTurno(TipoNotificacion.RECORDATORIO, dest, payload(), null, turnoDeB)))
+                .isInstanceOf(RuntimeException.class);
+        assertThat(contar(dest)).isZero();
+    }
+
+    @Test
+    void descartaSoloLasPendientesDelTurnoYDelTipo() {
+        UUID turno = turnoDe(consultorioA());
+        UUID otroTurno = turnoDe(consultorioA());
+        String recordatorio = destinatario();
+        String delOtroTurno = destinatario();
+        String otroTipo = destinatario();
+        comoConsultorio(consultorioA(), () -> {
+            service.encolarDeTurno(TipoNotificacion.RECORDATORIO, recordatorio, payload(), null, turno);
+            service.encolarDeTurno(TipoNotificacion.RECORDATORIO, delOtroTurno, payload(), null, otroTurno);
+            service.encolarDeTurno(TipoNotificacion.TURNO_CANCELADO, otroTipo, payload(), null, turno);
+            return null;
+        });
+
+        int descartadas = comoConsultorio(consultorioA(),
+                () -> service.descartarPendientes(turno, TipoNotificacion.RECORDATORIO));
+
+        assertThat(descartadas).isEqualTo(1);
+        assertThat(estadoDe(recordatorio)).isEqualTo("DESCARTADA");
+        assertThat(estadoDe(delOtroTurno)).isEqualTo("PENDIENTE");
+        assertThat(estadoDe(otroTipo)).isEqualTo("PENDIENTE");
+    }
+
+    @Test
+    void unaEnviadaSigueEnviada() {
+        UUID turno = turnoDe(consultorioA());
+        String dest = destinatario();
+        comoConsultorio(consultorioA(),
+                () -> service.encolarDeTurno(TipoNotificacion.RECORDATORIO, dest, payload(), null, turno));
+        jdbc.update("update notificacion set estado = 'ENVIADA', enviada_at = now() where destinatario = ?", dest);
+
+        int descartadas = comoConsultorio(consultorioA(),
+                () -> service.descartarPendientes(turno, TipoNotificacion.RECORDATORIO));
+
+        assertThat(descartadas).isZero();
+        assertThat(estadoDe(dest)).isEqualTo("ENVIADA");
+    }
+
+    @Test
+    void noTocaLasNotificacionesDeOtroConsultorio() {
+        UUID turnoDeA = turnoDe(consultorioA());
+        String dest = destinatario();
+        comoConsultorio(consultorioA(),
+                () -> service.encolarDeTurno(TipoNotificacion.RECORDATORIO, dest, payload(), null, turnoDeA));
+
+        int descartadas = comoConsultorio(consultorioB(),
+                () -> service.descartarPendientes(turnoDeA, TipoNotificacion.RECORDATORIO));
+
+        assertThat(descartadas).isZero();
+        assertThat(estadoDe(dest)).isEqualTo("PENDIENTE");
+    }
+
     @Test
     void elConsultorioNoSeAceptaDeAfuera() {
         // encolar no tiene parámetro de consultorio (RN-MT-02): siempre toma el del contexto.

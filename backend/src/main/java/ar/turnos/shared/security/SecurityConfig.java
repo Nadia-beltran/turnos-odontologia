@@ -75,6 +75,9 @@ public class SecurityConfig {
                         capacidadInscripciones, ventanaInscripciones), AuthorizationFilter.class)
                 .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.GET, "/api/public/**"),
                         capacidadConsultas, ventanaConsultas), AuthorizationFilter.class)
+                // C-15: confirmar, cancelar y reprogramar por token usan el cupo de consultas (su propio balde por IP)
+                .addFilterBefore(new LimiteTasaFilter(rutas.matcher(HttpMethod.POST, "/api/public/turnos/*/*"),
+                        capacidadConsultas, ventanaConsultas), AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)

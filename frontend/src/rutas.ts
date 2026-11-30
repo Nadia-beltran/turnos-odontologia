@@ -7,6 +7,8 @@ import { paginaRegistro } from './pages/auth/registro';
 import { paginaVerificarEmail } from './pages/auth/verificar-email';
 import { paginaRecuperar } from './pages/auth/recuperar';
 import { sinLayout } from './pages/auth/comun';
+import { paginaReserva } from './pages/publico/reserva';
+import { paginaTurno } from './pages/publico/turno';
 import { rutasPanel } from './pages/panel/shell';
 import { rutasAdmin } from './pages/admin/admin';
 
@@ -32,6 +34,8 @@ export const rutas: Route[] = [
   { path: '/registro', layout: sinLayout, render: paginaRegistro },
   { path: '/verificar-email', layout: sinLayout, render: paginaVerificarEmail },
   { path: '/recuperar', layout: sinLayout, render: paginaRecuperar },
+  { path: '/c/:slug', layout: sinLayout, render: paginaReserva },
+  { path: '/t/:token', layout: sinLayout, render: paginaTurno },
   ...rutasPanel,
   ...rutasAdmin,
 ];

@@ -12,10 +12,20 @@ export class ApiError extends Error {
   readonly errors: FieldError[];
   /** `type` del Problem Details (por ejemplo `urn:turnos:error:token-vencido`). */
   readonly type: string;
+  /** Resto de claves del Problem Details (por ejemplo `contacto` o `alternativas`). */
+  readonly propiedades: Record<string, unknown>;
 
-  constructor(status: number, title: string, detail: string, errors: FieldError[] = [], type = 'about:blank') {
+  constructor(
+    status: number,
+    title: string,
+    detail: string,
+    errors: FieldError[] = [],
+    type = 'about:blank',
+    propiedades: Record<string, unknown> = {},
+  ) {
     super(detail);
     this.type = type;
+    this.propiedades = propiedades;
     this.name = 'ApiError';
     this.status = status;
     this.title = title;
@@ -97,6 +107,8 @@ export async function api<T = unknown>(path: `/api/${string}`, options: Options 
   return (texto === '' ? undefined : JSON.parse(texto)) as T;
 }
 
+const CLAVES_ESTANDAR: ReadonlySet<string> = new Set(['type', 'title', 'status', 'detail', 'instance', 'errors']);
+
 async function aError(response: Response): Promise<ApiError> {
   const generico = new ApiError(response.status, response.statusText || 'Error', DETALLE_GENERICO);
   if (!(response.headers.get('Content-Type') ?? '').includes('application/problem+json')) {
@@ -115,6 +127,7 @@ async function aError(response: Response): Promise<ApiError> {
       typeof r['detail'] === 'string' ? r['detail'] : DETALLE_GENERICO,
       errors,
       typeof r['type'] === 'string' ? r['type'] : undefined,
+      Object.fromEntries(Object.entries(r).filter(([clave]) => !CLAVES_ESTANDAR.has(clave))),
     );
   } catch {
     return generico;
