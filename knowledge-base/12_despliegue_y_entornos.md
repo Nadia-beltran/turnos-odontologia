@@ -6,7 +6,9 @@ Restricción: **presupuesto cero**. Por **DD-17** el proyecto funciona **solo en
 
 | Entorno | Frontend | Backend | Base de datos | Email |
 |---|---|---|---|---|
-| Local | `vite dev`, con proxy `/api` → `localhost:8080` (configurado en `vite.config.ts`) | `./gradlew bootRun` con perfil `dev` | PostgreSQL en Docker (`docker compose`) | Servidor SMTP de prueba local (por ejemplo, Mailpit en Docker): ningún email sale a Internet |
+| Local | `vite dev`, con proxy `/api` → `localhost:8080` (configurado en `vite.config.ts`) | `./gradlew bootRun` con perfil `dev`. Para la demo, con `APP_TICK_INTERVALO=PT15S` | PostgreSQL 15+ con `btree_gist`, de una de dos formas: en Docker (`docker compose`) o nativo, con la base `turnos` cuyo dueño es el rol `turnos` | Mailpit, de una de dos formas: en Docker o como binario nativo, en los puertos 1025 y 8025. Ningún email sale a Internet |
+
+El arranque, los datos de la demo y el reinicio entre ensayos, en las dos variantes, están en [`docs/demo.md`](../docs/demo.md) (C-24).
 | Producción (no se usa, DD-17) | Netlify (`_redirects` reenvía `/api/*` con 200) | Render Free, Docker (`backend/Dockerfile`), tick cada 10 min desde cron-job.org | Neon Free (PG 17 con `btree_gist`) | Pendiente (PA-03): proveedor con API HTTP, porque Render Free bloquea el SMTP (ver 11) |
 
 Un entorno de *staging* no entra en v1 por costo y cuotas. Las ramas se validan en local y en CI.

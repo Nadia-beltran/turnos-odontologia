@@ -24,6 +24,15 @@
         "--args=--spring.profiles.active=dev"
       ],
       "port": 8080
+    },
+    {
+      "name": "backend-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set APP_TICK_INTERVALO=PT15S&& backend\\gradlew.bat -p backend bootRun --args=--spring.profiles.active=dev"
+      ],
+      "port": 8080
     }
   ]
 }
