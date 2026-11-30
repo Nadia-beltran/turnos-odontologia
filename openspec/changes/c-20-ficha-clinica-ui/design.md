@@ -34,4 +34,4 @@ C-19 expone, bajo `/api/pacientes/{id}`, `GET /odontograma` (`vigente` e `histor
 - Mockups: `openspec/changes/c-20-ficha-clinica-ui/mockups/`
 - Approval: approved (2026-11-30, by user)
 - Preview: rendered (2026-11-30, `mockups/previews/`, 390×844 y 1440×900)
-- Visual verify: manual (2026-11-30, capturas con la API simulada; falta el recorrido contra el backend local, task 4.5)
+- Visual verify: manual (2026-11-30, recorrido contra el backend local sin capturas nuevas ni diferencias; las capturas de `mockups/previews/` son de la API simulada)

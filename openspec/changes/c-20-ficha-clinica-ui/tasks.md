@@ -24,7 +24,7 @@
 - [x] 4.1 `ficha.test.ts` (18 tests); C-13 y shell sin regresiones.
 - [x] 4.2 `check:reglas` y chequeo de tipos.
 - [x] 4.3 Capturas a 390×844 y 1440×900.
-- [ ] 4.4 `npm test` y `npm run build` en la máquina de desarrollo.
-- [ ] 4.5 Recorrido contra el backend local con datos ficticios: abrir la ficha, registrar, corregir, escribir y rectificar una evolución, y ver `FICHA_LEIDA` en la auditoría.
+- [x] 4.4 `npm test` (16 archivos, 218 tests), `npm run build` y `check:reglas` en la máquina de desarrollo, 2026-11-30: en verde.
+- [x] 4.5 Recorrido contra el backend local (`bootRun` perfil `dev`, 2026-11-30, paciente ficticio de 8 años): abrir la ficha (dentición mixta sugerida), registrar, corregir con `reemplazaId`, escribir y rectificar una evolución; al recargar todo persiste. `FICHA_LEIDA` queda en la auditoría (2 por apertura: odontograma y evoluciones). Sin errores de consola. No se probó asociar un turno: la API no admite cargar turnos en el pasado.
 - [x] 4.6 Aprobación de los mockups por el equipo.
 - [ ] 4.7 Al fusionar: marcar C-20 en `CHANGES.md` y archivar el change.
