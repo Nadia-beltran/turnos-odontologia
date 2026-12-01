@@ -10,10 +10,10 @@
 ## 2. Prueba de integración de punta a punta (D1, D2, D3)
 
 - [x] 2.1 Crear `backend/src/test/java/ar/turnos/e2e/FlujoPrincipalE2EIntegrationTest.java`. Extiende `AbstractIntegrationTest` y usa `@AutoConfigureMockMvc`, `@Import(TurnosTestConfig.class)`, límites de tasa altos y helpers privados para extraer tokens de los links de los emails de Mailpit filtrados por destinatario. Verificación: compila con `./gradlew compileTestJava`.
-- [ ] 2.2 Tramo de alta y configuración: registro, tick, verificación con el token del email, login con sesión real y CSRF, y configuración mínima del consultorio (horario y prestación compatibles con la reserva). Verificación: aserciones de 201/200 por paso y consultorio `ACTIVO`.
-- [ ] 2.3 Tramo de reserva y lista de espera: inscripción en la lista de espera de un paciente compatible, reserva online de otro paciente en un horario a más de 24 h, tick y email `RESERVA_CONFIRMADA` en Mailpit con link de gestión. Verificación: aserciones sobre el estado del turno y el email recibido.
-- [ ] 2.4 Tramo de cancelación y oferta: cancelación del paciente con el token de gestión, tick, email `OFERTA_HUECO` al inscripto, aceptación con el token de la oferta y turno `CONFIRMADO` con origen `LISTA_ESPERA`. Verificación: aserciones sobre la agenda del panel y el estado de la inscripción (`ASIGNADA`).
-- [ ] 2.5 Tramo de asistencia y reporte: avanzar `RelojDePrueba` después del inicio del turno, registrar `ATENDIDO` con `PATCH /api/turnos/{id}/estado` y consultar `GET /api/reportes/ausentismo` en el rango. Verificación: atendidos 1, cancelaciones 1 por paciente, liberados 1 y reasignados 1.
+- [x] 2.2 Tramo de alta y configuración: registro, tick, verificación con el token del email, login con sesión real y CSRF, y configuración mínima del consultorio (horario y prestación compatibles con la reserva). Verificación: aserciones de 201/200 por paso y consultorio `ACTIVO`.
+- [x] 2.3 Tramo de reserva y lista de espera: inscripción en la lista de espera de un paciente compatible, reserva online de otro paciente en un horario a más de 24 h, tick y email `RESERVA_CONFIRMADA` en Mailpit con link de gestión. Verificación: aserciones sobre el estado del turno y el email recibido.
+- [x] 2.4 Tramo de cancelación y oferta: cancelación del paciente con el token de gestión, tick, email `OFERTA_HUECO` al inscripto, aceptación con el token de la oferta y turno `CONFIRMADO` con origen `LISTA_ESPERA`. Verificación: aserciones sobre la agenda del panel y el estado de la inscripción (`ASIGNADA`).
+- [x] 2.5 Tramo de asistencia y reporte: avanzar `RelojDePrueba` después del inicio del turno, registrar `ATENDIDO` con `PATCH /api/turnos/{id}/estado` y consultar `GET /api/reportes/ausentismo` en el rango. Verificación: atendidos 1, cancelaciones 1 por paciente, liberados 1 y reasignados 1.
 - [x] 2.6 Correr `./gradlew test` en `backend/`. Verificación: compila y pasa, con el test nuevo omitido por falta de Docker. Se registra en el handoff que el test de punta a punta solo corre en el CI del PR.
 
 ## 3. Guion de la demo y ensayo manual (D5, D6, D7, D8)
@@ -44,3 +44,11 @@
 - Commit, push y PR solo con autorización de la persona. El PR declara que el test de punta a punta se valida en el CI (`backend.yml`).
 - Al fusionar: marcar C-24 `[x]` en `CHANGES.md` con el PR y el merge, y dejar la evidencia de uso según el precedente de archivado (rama `<id>-archive`).
 - Archivar el change con `openspec archive` después de la fusión.
+
+## Archivado con tareas pendientes (2026-12-01)
+
+Se archivó con 16 de 17 tareas completas. Queda pendiente:
+
+- **3.1**: `docs/demo.md` está escrito y se ensayó el flujo completo (3.2 y 3.3), pero los comandos no se corrieron literalmente tal como están escritos: backend y frontend se levantaron con las configuraciones equivalentes de `.claude/launch.json`, y el rol y la base ya existían. El comando de `psql` con `CREATE ROLE` y el `bootRun` con `$env:APP_TICK_INTERVALO` quedan sin verificar al pie de la letra.
+
+Las tareas 2.2 a 2.5 se verificaron en el CI del PR #50: `FlujoPrincipalE2EIntegrationTest` corrió con Docker, 1 test, 0 fallos, 0 omitidos (run 46472459400, merge `62109e1`).
