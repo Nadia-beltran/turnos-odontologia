@@ -642,7 +642,7 @@ Los mockups (`design-mockups`) son prerrequisito de cada change visual: el Agent
 ## FASE 9 — Lanzamiento
 
 ### [C-24] `ensayo-general-local`: prueba de integración y ensayo general en local
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (PR #50, merge 62109e1). Con una tarea sin verificar al pie de la letra: los comandos de `docs/demo.md` (ver el change archivado)
 - **Responsable**: m1
 - **Resultado**: el sistema integrado en `main` corre en local contra PostgreSQL (DD-17) y el flujo completo pasa de punta a punta con datos ficticios: registro y verificación del odontólogo, configuración del consultorio, reserva online, email en Mailpit, cancelación, oferta a la lista de espera aceptada y registro de asistencia. La demo final queda ensayada con un guion reproducible.
 - **Zona**: `docs/`, `backend/src/test/`, `docker-compose.yml`
