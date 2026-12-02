@@ -85,3 +85,10 @@ Los que siguen en curso están en `openspec/changes/`. Los specs vigentes, ya si
 ## Contribuir
 
 Una rama por ficha (`<id>-slug`), todo cambio entra por pull request y los commits siguen Conventional Commits (`feat(C-05): outbox de emails`). Nunca pongas datos reales de pacientes ni secretos en el repo. Las reglas completas están en [AGENTS.md](AGENTS.md).
+
+
+## Integrantes y autoría de commits
+
+Nadia Beltran, Noelia López, Juan Ignacio Canales, Guadalupe Santibáñez y Melanie Ochoa.
+
+Los commits de Guadalupe Santibáñez (C-13, C-18 y C-20) fueron subidos desde la cuenta de GitHub "Octa-Skumanic".
