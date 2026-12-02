@@ -23,3 +23,15 @@ Las 7 skills están duplicadas, idénticas, en `.agents/skills/` (agentes genér
 | Planificación | `openspec`, `openspec-propose`, `openspec-explore`, `openspec-update-change`, `openspec-sync-specs`, `openspec-archive-change` |
 
 Skills que `CLAUDE.md` menciona pero **no están instaladas** en el repo: `active-delivery`, `design-system`, `emil-design-eng`, `design-taste-frontend-v1`, `active-orchestrator`, `kb-creator`, `roadmap-generator`, `agent-instruction`, `skill-registry`, `design-mockups`.
+
+
+## Decisiones de find-skill
+
+find-skill se corrió una vez, en la fundación (2026-11-28), en modo recomendación. No aparecieron skills específicas para Spring Boot, Flyway ni Testcontainers. No se instaló ninguna skill nueva: trabajamos con las de OpenSpec y las reglas del proyecto.
+
+| Skill (origen) | Resultado | Justificación |
+|---|---|---|
+| `supabase-postgres-best-practices` (supabase/agent-skills) | Recomendada, no instalada | Encaje medio: buenas prácticas de PostgreSQL, pero orientada a Supabase y no a JPA. |
+| `code-review` (mattpocock/skills) | Recomendada, no instalada | Encaje medio: revisión de PR para el equipo; complementa el `/code-review` incluido. |
+| `web-design-guidelines` (vercel-labs/agent-skills) | Recomendada, no instalada | Encaje medio: guías de UI y accesibilidad, sin verificar si aplican a TypeScript sin framework. |
+| `prisma-*` (prisma/skills) | Descartada | El ORM del proyecto es Hibernate, no Prisma. |
