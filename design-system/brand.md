@@ -17,7 +17,7 @@
 
 ## Logo
 
-- **Estado**: (TBD). `assets/logo.svg` es un **marcador provisorio**: isotipo de cuadrado redondeado con una sonrisa, más un rótulo visible "LOGO PROVISORIO". No es una marca aprobada.
+- **Estado**: `assets/logo.svg` es un isotipo de diente sonriente, de trazo `#12806f` (`--color-primary-600`), con fondo transparente y sin texto. El nombre va al lado, como texto (`brand.js`).
 - **Reglas para el definitivo**:
   - SVG con fondo transparente.
   - Una versión con isotipo y nombre, y otra solo isotipo (para el favicon y el encabezado del celular).

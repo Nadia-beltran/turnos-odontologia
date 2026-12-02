@@ -20,7 +20,7 @@ Base visual compartida para:
 | `tokens.css` | Color, tipografía, espaciado, radios, sombras, foco, tamaños táctiles y movimiento (con movimiento reducido) | El frontend y los mockups lo importan. **Es la fuente única de valores visuales** |
 | `brand.js` | Constante `BRAND_NAME` y `BRAND_TAGLINE`, aplicadas a `[data-brand-name]` y `[data-brand-tagline]` | Los previews y mockups lo incluyen con `<script src=".../brand.js" defer>` |
 | `brand.md` | Nombre, tono, uso del logo e imágenes | Referencia de redacción y marca |
-| `assets/logo.svg` | Logo **provisorio** | Ruta estable: reemplazar el archivo sin cambiar el nombre |
+| `assets/logo.svg` | Logo (isotipo de diente) | Ruta estable: reemplazar el archivo sin cambiar el nombre |
 | `components.html` | Componentes y estados representativos | Abrir en el navegador como referencia |
 | `previews/` | Capturas a 390×844 y 1440×900, viewport y página completa | Revisión visual |
 
@@ -46,7 +46,7 @@ Base visual compartida para:
 
 | Ítem | Estado | Dónde se reemplaza |
 |---|---|---|
-| Logo definitivo | **(TBD)**: el actual es un marcador rotulado "LOGO PROVISORIO" | Reemplazar `assets/logo.svg` (mismo nombre de archivo) |
+| Logo | Isotipo de diente sonriente, sin rótulo provisorio | `assets/logo.svg` (mismo nombre de archivo) |
 | Nombre | Definido: Estudio Sonrisa (DD-14). Pendiente la verificación en el INPI y NIC.ar | `brand.js` → `BRAND_NAME` |
 | Tagline | Provisoria: "Turnos para tu consultorio, sin huecos vacíos" | `brand.js` → `BRAND_TAGLINE` |
 | Modo oscuro | Fuera de v1 | Se agregaría como bloque `@media (prefers-color-scheme: dark)` en `tokens.css` (nueva revisión) |
